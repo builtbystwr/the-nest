@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <!-- Defense-in-depth: the code already never uses innerHTML/eval, but
+       CSP makes that a browser-enforced guarantee — only our own files
+       run, and the page can only talk to our own origin + Supabase.
+       (GitHub Pages can't set response headers, hence the meta tag;
+       frame-ancestors can't be set this way and is accepted as a gap.) -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.supabase.co; connect-src 'self' https://*.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#29583f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="The Nest" />
+  <title>The Nest</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <main id="login-view" class="view view-centered" hidden>
+    <section class="card login-card">
+      <h1 class="brand">The Nest</h1>
+      <p class="tagline">One ledger, two people.</p>
+      <!-- demo mode only (js/config.js names no project): no password,
+           sample data kept on this phone -->
+      <div id="demo-login" class="demo-login" hidden>
+        <p class="demo-note">A working demo with a made-up couple's money. Anything you change stays on this phone.</p>
+        <button type="button" id="demo-start" class="btn btn-primary">Try the demo</button>
+        <p class="demo-credit">Built by Stwr</p>
+      </div>
+      <form id="login-form" novalidate>
+        <label for="login-email">Email</label>
+        <input id="login-email" name="email" type="email" autocomplete="email" required />
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+        <p id="login-error" class="form-error" role="alert" hidden></p>
+        <button type="submit" id="login-submit" class="btn btn-primary">Sign in</button>
+      </form>
+    </section>
+  </main>
+
+  <main id="app-view" class="view" hidden>
+    <header class="app-header">
+      <h1 class="brand brand-small">The Nest</h1>
+      <div class="whoami">
+        <button id="ledger-jump" class="btn btn-ghost btn-small header-jump"
+                aria-label="Go to the ledger">📋</button>
+        <button id="month-jump" class="btn btn-ghost btn-small header-jump"
+                aria-label="Go to this month's spending">🧮</button>
+        <button id="money-jump" class="btn btn-small money-jump"
+                aria-label="Money in and savings this month">$</button>
+        <span id="user-name" class="user-pill"></span>
+        <button id="sign-out" class="btn btn-ghost">Sign out</button>
+      </div>
+    </header>
+    <div id="tab-money" role="tabpanel" aria-label="Money">
+    <!-- release 2: bank alerts waiting for a tick. Folds to one line like
+         Due now, so a busy day doesn't push the log form down. -->
+    <section id="pile-card" class="card due-card pile-card" hidden>
+      <button type="button" id="pile-toggle" class="due-toggle" hidden
+              aria-expanded="false" aria-controls="pile-body">
+        <span class="due-sum">
+          <span class="card-title">To review</span>
+          <span id="pile-count" class="count-pill"></span>
+        </span>
+        <span class="chev" aria-hidden="true">›</span>
+      </button>
+      <p id="pile-quiet" class="form-error" hidden>No bank alert for two days. The reader may have stopped: log card charges by hand until it's checked.</p>
+      <div id="pile-body" class="due-body" hidden>
+        <div id="pile-list" class="due-list"></div>
+        <button type="button" id="pile-approve" class="btn btn-primary due-confirm-all"></button>
+      </div>
+      <p id="pile-status" class="form-error" role="alert" hidden></p>
+    </section>
+
+    <section id="due-card" class="card due-card" hidden>
+      <button type="button" id="due-toggle" class="due-toggle" hidden
+              aria-expanded="false" aria-controls="due-body">
+        <span class="due-sum">
+          <span class="card-title">Due now</span>
+          <span id="due-count" class="count-pill"></span>
+        </span>
+        <span id="due-total" class="due-total"></span>
+        <span class="chev" aria-hidden="true">›</span>
+      </button>
+      <div id="due-body" class="due-body" hidden>
+        <div id="due-list" class="due-list"></div>
+        <button type="button" id="due-confirm-all" class="btn btn-primary due-confirm-all"></button>
+      </div>
+      <p id="due-status" class="form-error" role="alert" hidden></p>
+    </section>
+
+    <section class="card form-card">
+      <h2 id="form-title" class="card-title">Log an expense</h2>
+      <!-- release 2: the bank's own words on top while reviewing a charge -->
+      <div id="review-line" class="review-line" hidden>
+        <p id="review-bank" class="review-bank"></p>
+        <button type="button" id="review-claimed" class="btn-link">Claimed back: log 1¢, keep the charge on the card</button>
+      </div>
+      <form id="expense-form">
+        <label for="exp-amount">Amount (SGD) <span id="amount-preview" class="amount-preview" hidden></span></label>
+        <!-- v1.9: input + op keys share one row — the ops teach the
+             calculator now, so the placeholder no longer has to -->
+        <div class="amount-row">
+          <input id="exp-amount" name="amount" type="text" inputmode="decimal"
+                 maxlength="60" autocomplete="off" placeholder="0.00" required />
+          <div class="calc-ops" aria-label="Insert a calculation sign">
+            <button type="button" class="calc-op" data-op="+" aria-label="plus">+</button>
+            <button type="button" class="calc-op" data-op="−" aria-label="minus">−</button>
+            <button type="button" class="calc-op" data-op="×" aria-label="times">×</button>
+            <button type="button" class="calc-op" data-op="÷" aria-label="divide">÷</button>
+          </div>
+        </div>
+
+        <!-- v1.9: Paid by stacks beside Category, same pattern as the
+             calc keys beside the amount box -->
+        <div class="cat-paid-row">
+          <div class="cat-col">
+            <label for="exp-category">Category</label>
+            <select id="exp-category" name="category_id" required></select>
+          </div>
+          <fieldset class="paid-by">
+            <legend>Paid by</legend>
+            <div class="segment segment-stack">
+              <label><input type="radio" name="paid_by" value="Alex" data-person="0" required /><span>Alex</span></label>
+              <label><input type="radio" name="paid_by" value="Sam" data-person="1" /><span>Sam</span></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <button type="button" id="caps-jump" class="field-jump">
+          Card <span class="field-jump-hint">see caps</span>
+        </button>
+        <!-- visual picker drives the (hidden) select; the select stays
+             the single source of truth for the form value -->
+        <div id="card-picker" class="card-picker" role="listbox" aria-label="Card" hidden></div>
+        <select id="exp-card" name="card_id" aria-label="Card"></select>
+
+        <label id="split-flag" class="cat-flag">
+          <input id="exp-split" name="split" type="checkbox" />
+          <span>Group bill — first number is what the card was charged</span>
+        </label>
+        <p id="split-legend" class="muted split-legend" hidden></p>
+
+        <!-- v1.11: third mirrored row — the note takes the width (it
+             holds the details and grows as you type), the date shrinks
+             to the shared aside column -->
+        <div class="note-date-row">
+          <div class="date-col">
+            <label for="exp-date">Date</label>
+            <input id="exp-date" name="date" type="date" required />
+          </div>
+          <div class="note-col">
+            <label for="exp-note">Note <span class="optional">(optional)</span></label>
+            <textarea id="exp-note" name="note" maxlength="200" rows="1" autocomplete="off"></textarea>
+          </div>
+        </div>
+
+        <p id="form-status" class="form-error" role="alert" hidden></p>
+        <p id="form-saved" class="form-saved" hidden>Saved ✓ —
+          <button type="button" id="saved-jump" class="btn-link">check it in the ledger ↓</button>
+          <span id="saved-recurring" hidden><br /><button type="button" id="make-recurring" class="btn-link">Make this recurring →</button></span>
+        </p>
+        <button type="submit" id="exp-submit" class="btn btn-primary">Save</button>
+        <button type="button" id="exp-cancel" class="btn btn-ghost btn-block" hidden>Cancel edit</button>
+      </form>
+    </section>
+
+    <section class="card dash-card">
+      <div class="dash-head">
+        <div>
+          <p class="dash-label-row">
+            <button type="button" id="dash-prev" class="dash-nav" aria-label="Previous month">‹</button>
+            <span id="dash-label" class="dash-label">This month</span>
+            <button type="button" id="dash-next" class="dash-nav" aria-label="Next month">›</button>
+          </p>
+          <p id="dash-total" class="dash-total">S$0.00</p>
+        </div>
+      </div>
+      <p id="dash-outflow" class="dash-outflow" hidden></p>
+      <!-- v1.24: what came in, what went out, what was kept. Out is
+           total outflow, counted or not. Tap In for the month's list. -->
+      <div class="commit-split flow-split">
+        <button type="button" id="flow-in-box" class="split-box flow-in-box" aria-label="Money in this month, open the list">
+          <span class="k">In</span>
+          <span id="flow-in" class="v">—</span>
+        </button>
+        <div class="split-box">
+          <span class="k">Out</span>
+          <span id="flow-out" class="v">—</span>
+        </div>
+        <div id="flow-left-box" class="split-box flow-left-box">
+          <span class="k">Savings</span>
+          <span id="flow-left" class="v">—</span>
+        </div>
+      </div>
+      <p id="flow-hint" class="hint flow-hint"></p>
+      <button type="button" id="flow-add" class="flow-add">+ Money in</button>
+      <div id="dash-split" class="commit-split dash-split" hidden>
+        <div class="split-box">
+          <div class="k">Everyday</div>
+          <div id="dash-everyday" class="v"></div>
+        </div>
+        <div class="split-box">
+          <div class="k">Commitments</div>
+          <div id="dash-commitments" class="v"></div>
+        </div>
+        <div class="split-box">
+          <div class="k">One-offs</div>
+          <div id="dash-oneoffs" class="v"></div>
+        </div>
+      </div>
+      <p id="dash-compare" class="dash-compare"></p>
+      <p id="dash-months" class="dash-months" hidden></p>
+      <p id="dash-empty" class="muted" hidden>Nothing logged this month yet.</p>
+      <ul id="dash-cats" class="dash-cats"></ul>
+      <button type="button" id="dash-overview" class="link-row">See a typical month in Overview ›</button>
+    </section>
+
+    <section class="card cards-card">
+      <div class="card-head">
+        <h2 class="card-title">Cards <span id="cards-month" class="optional"></span></h2>
+        <button id="card-add" class="btn btn-ghost btn-small">Add</button>
+      </div>
+      <p id="cards-hint" class="muted cat-hint" hidden>Add your miles cards with their monthly caps — this is where "which card should I use?" gets answered.</p>
+      <div id="cards-tags" class="tag-chips" role="group" aria-label="Which card for…" hidden></div>
+      <p id="cards-best" class="cards-best" hidden></p>
+      <ul id="cards-list" class="dash-cats cards-list"></ul>
+    </section>
+
+    <section class="card ledger-card">
+      <div class="card-head">
+        <h2 class="card-title">Ledger</h2>
+        <button id="export-csv" class="btn btn-ghost btn-small">Export CSV</button>
+      </div>
+      <!-- v1.29: shown while a Money category tap scopes the ledger -->
+      <div id="ledger-scope" class="ledger-scope" hidden>
+        <p id="ledger-scope-text" class="ledger-scope-text"></p>
+        <div class="ledger-scope-actions">
+          <button type="button" id="ledger-scope-clear" class="btn btn-ghost btn-small">✕ Show all</button>
+          <button type="button" id="ledger-scope-back" class="btn btn-ghost btn-small">↑ Back</button>
+        </div>
+      </div>
+      <div id="ledger-filter" class="segment ledger-filter" role="radiogroup" aria-label="Filter by who paid">
+        <label><input type="radio" name="ledger_filter" value="all" checked /><span>All</span></label>
+        <label><input type="radio" name="ledger_filter" value="Alex" data-person="0" /><span>Alex</span></label>
+        <label><input type="radio" name="ledger_filter" value="Sam" data-person="1" /><span>Sam</span></label>
+      </div>
+      <select id="ledger-category" class="ledger-category" aria-label="Filter by category"></select>
+      <p id="ledger-status" class="muted">Loading…</p>
+      <ul id="ledger" class="ledger"></ul>
+      <button type="button" id="ledger-more" class="btn btn-ghost btn-block ledger-more" hidden></button>
+    </section>
+
+    <section class="card cat-card">
+      <div class="card-head">
+        <h2 class="card-title">Categories</h2>
+        <button id="cat-add" class="btn btn-ghost btn-small">Add</button>
+      </div>
+      <p class="muted cat-hint">Tap one to rename it, change its icon, or remove it.</p>
+      <ul id="cat-list" class="cat-list"></ul>
+    </section>
+
+    </div>
+
+    <dialog id="cat-dialog" class="cat-dialog">
+      <form id="cat-form" novalidate>
+        <h2 id="cat-dialog-title" class="card-title">Edit category</h2>
+        <label for="cat-icon">Icon <span class="optional">(emoji, optional)</span></label>
+        <input id="cat-icon" name="icon" type="text" maxlength="8" autocomplete="off" />
+        <label for="cat-name">Name</label>
+        <input id="cat-name" name="name" type="text" maxlength="40" required autocomplete="off" />
+        <label class="cat-flag">
+          <input id="cat-excluded" name="excluded" type="checkbox" />
+          <span>Don't count in totals (like Investment &amp; Insurance)</span>
+        </label>
+        <p id="cat-status" class="form-error" role="alert" hidden></p>
+        <button type="submit" id="cat-save" class="btn btn-primary">Save</button>
+        <button type="button" id="cat-delete" class="btn btn-ghost btn-block btn-danger-ghost">Delete…</button>
+        <button type="button" id="cat-cancel" class="btn btn-ghost btn-block">Cancel</button>
+      </form>
+    </dialog>
+
+    <dialog id="card-dialog" class="cat-dialog">
+      <form id="card-form" novalidate>
+        <h2 id="card-dialog-title" class="card-title">Edit card</h2>
+        <label for="card-name">Name</label>
+        <input id="card-name" name="name" type="text" maxlength="40" required autocomplete="off" />
+        <label for="card-color">Colour <span class="optional">(the mini-card face)</span></label>
+        <input id="card-color" name="color" type="color" class="card-color-input" />
+        <label for="card-cap">Monthly cap (SGD) <span class="optional">(optional — the 4mpd ceiling)</span></label>
+        <input id="card-cap" name="cap" type="text" inputmode="decimal" maxlength="12" autocomplete="off" placeholder="e.g. 1000" />
+        <label for="card-image">Image path <span class="optional">(optional — file name in the private cards bucket)</span></label>
+        <input id="card-image" name="image" type="text" maxlength="120" autocomplete="off" placeholder="e.g. my-card.png" />
+        <label for="card-tags">Earns bonus on <span class="optional">(comma-separated, your words)</span></label>
+        <input id="card-tags" name="tags" type="text" maxlength="120" autocomplete="off" placeholder="e.g. dining, contactless, online" />
+        <label for="card-note">Earn rule note <span class="optional">(optional)</span></label>
+        <textarea id="card-note" name="note" maxlength="500" rows="2" autocomplete="off"
+                  placeholder="e.g. 10 mpd on dining + family, min $800/month, excludes utilities"></textarea>
+        <label for="card-review">Rules good until <span class="optional">(optional — for cards you re-pick each quarter)</span></label>
+        <input id="card-review" name="earn_review_date" type="date" />
+        <p class="hint">Past this date the card is flagged for a check and stops out-ranking cards whose rules you have confirmed. Leave empty if the earn structure never changes.</p>
+        <label class="cat-flag">
+          <input id="card-bills-only" name="bills_only" type="checkbox" />
+          <span>Bills only — keep it out of the logging picker</span>
+        </label>
+        <label class="cat-flag">
+          <input id="card-retired" name="retired" type="checkbox" />
+          <span>Retired — hide from the picker, keep its old entries</span>
+        </label>
+        <p id="card-status" class="form-error" role="alert" hidden></p>
+        <button type="submit" id="card-save" class="btn btn-primary">Save</button>
+        <button type="button" id="card-delete" class="btn btn-ghost btn-block btn-danger-ghost">Delete</button>
+        <button type="button" id="card-cancel" class="btn btn-ghost btn-block">Cancel</button>
+      </form>
+    </dialog>
+
+    <dialog id="rec-dialog" class="cat-dialog">
+      <form id="rec-edit-form" novalidate>
+        <h2 class="card-title">Edit recurring item</h2>
+        <label for="rec-edit-name">Name</label>
+        <input id="rec-edit-name" name="name" type="text" maxlength="60" required autocomplete="off" />
+        <label for="rec-edit-amount">Amount (SGD)</label>
+        <input id="rec-edit-amount" name="amount" type="text" inputmode="decimal" required autocomplete="off" />
+        <label for="rec-edit-category">Category</label>
+        <select id="rec-edit-category" name="category_id" required></select>
+        <label for="rec-edit-next">Next due</label>
+        <input id="rec-edit-next" name="next_due" type="date" required />
+        <p class="hint">Changes apply from the next charge. Entries already in the ledger stay as they are.</p>
+        <p id="rec-edit-status" class="form-error" role="alert" hidden></p>
+        <button type="submit" id="rec-edit-save" class="btn btn-primary">Save</button>
+        <button type="button" id="rec-edit-cancel" class="btn btn-ghost btn-block">Cancel</button>
+      </form>
+    </dialog>
+
+    <!-- v1.25: the $ sheet. The month on Money, in one place: In · Out ·
+         Savings, then what came in. ‹ › move Money's month with it. -->
+    <dialog id="inflow-list-dialog" class="cat-dialog">
+      <div class="sheet-head">
+        <button type="button" id="sheet-prev" class="dash-nav" aria-label="Previous month">‹</button>
+        <h2 id="inflow-list-title" class="card-title">Money</h2>
+        <button type="button" id="sheet-next" class="dash-nav" aria-label="Next month">›</button>
+      </div>
+      <div class="commit-split flow-split sheet-flow">
+        <div class="split-box">
+          <span class="k">In</span>
+          <span id="sheet-in" class="v">—</span>
+        </div>
+        <div class="split-box">
+          <span class="k">Out</span>
+          <span id="sheet-out" class="v">—</span>
+        </div>
+        <div id="sheet-left-box" class="split-box flow-left-box">
+          <span class="k">Savings</span>
+          <span id="sheet-left" class="v">—</span>
+        </div>
+      </div>
+      <p class="inflow-subtotals"><span id="inflow-salary"></span><span id="inflow-other"></span></p>
+      <ul id="inflow-list" class="inflow-list"></ul>
+      <p id="inflow-empty" class="muted" hidden>Nothing logged as coming in this month.</p>
+      <p class="hint">Tap a row you logged to edit or delete it. Names show here only, never as totals per person.</p>
+      <button type="button" id="inflow-list-add" class="btn btn-primary">+ Money in</button>
+      <button type="button" id="inflow-list-close" class="btn btn-ghost btn-block">Close</button>
+    </dialog>
+
+    <dialog id="inflow-dialog" class="cat-dialog">
+      <form id="inflow-form" novalidate>
+        <h2 id="inflow-dialog-title" class="card-title">Money in</h2>
+        <div class="inflow-pair">
+          <div>
+            <label for="inflow-amount">Amount (SGD)</label>
+            <input id="inflow-amount" name="amount" type="text" inputmode="decimal"
+                   maxlength="60" autocomplete="off" placeholder="0.00" required />
+          </div>
+          <div>
+            <label for="inflow-date">Date</label>
+            <input id="inflow-date" name="date" type="date" required />
+          </div>
+        </div>
+        <fieldset class="inflow-field">
+          <legend>Whose</legend>
+          <div class="segment">
+            <label><input type="radio" name="whose" value="Alex" data-person="0" /><span>Alex</span></label>
+            <label><input type="radio" name="whose" value="Sam" data-person="1" /><span>Sam</span></label>
+            <label><input type="radio" name="whose" value="Both" /><span>Both</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="inflow-field">
+          <legend>Type</legend>
+          <div class="segment">
+            <label><input type="radio" name="kind" value="salary" /><span>Salary</span></label>
+            <label><input type="radio" name="kind" value="other" /><span>Other</span></label>
+          </div>
+        </fieldset>
+        <label for="inflow-note">Note <span class="optional">(optional)</span></label>
+        <input id="inflow-note" name="note" type="text" maxlength="200" autocomplete="off"
+               placeholder="Dividend, payout, gift…" />
+        <p id="inflow-status" class="form-error" role="alert" hidden></p>
+        <button type="submit" id="inflow-save" class="btn btn-primary">Save</button>
+        <button type="button" id="inflow-delete" class="btn btn-ghost btn-block btn-danger-ghost" hidden>Delete</button>
+        <button type="button" id="inflow-cancel" class="btn btn-ghost btn-block">Cancel</button>
+      </form>
+    </dialog>
+
+    <dialog id="cat-delete-dialog" class="cat-dialog">
+      <form id="cat-delete-form" novalidate>
+        <h2 class="card-title">Delete category</h2>
+        <p id="cat-delete-info" class="muted"></p>
+        <label for="cat-delete-target">Move its entries to</label>
+        <select id="cat-delete-target"></select>
+        <p id="cat-delete-status" class="form-error" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary btn-danger">Move &amp; delete</button>
+        <button type="button" id="cat-delete-cancel" class="btn btn-ghost btn-block">Cancel</button>
+      </form>
+    </dialog>
+
+    <div id="tab-soon" role="tabpanel" aria-label="Coming up" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Coming up <span class="wip-tag">🚧 WIP</span></h2>
+        <span id="soon-window" class="muted"></span>
+      </div>
+      <button type="button" id="soon-charges" class="soon-charges" hidden
+              aria-expanded="false" aria-controls="soon-charge-list"></button>
+      <div id="soon-charge-list" class="soon-charge-list" hidden></div>
+      <p id="soon-empty" class="muted" hidden>Nothing in the next 30 days.</p>
+      <p id="soon-status" class="form-error" role="alert" hidden></p>
+      <p id="soon-rec-status" class="form-error" role="alert" hidden></p>
+      <div id="soon-list"></div>
+      <p id="soon-hint" class="hint" hidden></p>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Add an event</h2>
+      <form id="event-form">
+        <input id="event-title" name="title" type="text" maxlength="120" required
+               placeholder="Dinner with friends" aria-label="Event" autocomplete="off" />
+        <div class="form-grid">
+          <div>
+            <label for="event-date">Day</label>
+            <input id="event-date" name="date" type="date" required />
+          </div>
+          <div>
+            <label for="event-time">Time <span class="optional">(optional)</span></label>
+            <input id="event-time" name="at_time" type="time" />
+          </div>
+        </div>
+        <label for="event-note">Note <span class="optional">(optional)</span></label>
+        <input id="event-note" name="note" type="text" maxlength="200" autocomplete="off" />
+        <p class="hint">For things you both need to know about. Personal appointments belong in your own calendar — this is the household's shared view.</p>
+        <p id="event-status" class="form-error" role="alert" hidden></p>
+        <button type="submit" id="event-submit" class="btn btn-primary">Add</button>
+      </form>
+    </section>
+    </div>
+
+    <div id="tab-todos" role="tabpanel" aria-label="To-dos" hidden>
+    <section class="card todo-card">
+      <h2 class="card-title">To-dos <span class="wip-tag">🚧 WIP</span></h2>
+      <form id="todo-form">
+        <input id="todo-body" name="body" type="text" maxlength="200" required
+               placeholder="What needs doing?"
+               aria-label="New to-do" autocomplete="off" />
+        <label for="todo-due">Due <span class="optional">(optional)</span></label>
+        <input id="todo-due" name="due_date" type="date" />
+        <label class="cat-flag">
+          <input id="todo-urgent" name="urgent" type="checkbox" />
+          <span>Urgent — keep it on top</span>
+        </label>
+        <p id="todo-status" class="form-error" role="alert" hidden></p>
+        <button type="submit" id="todo-submit" class="btn btn-primary">Add</button>
+        <button type="button" id="todo-cancel" class="btn btn-ghost btn-block" hidden>Cancel edit</button>
+      </form>
+      <p id="todo-empty" class="muted" hidden>Nothing to do — enjoy it.</p>
+      <ul id="todo-list" class="ledger todo-list"></ul>
+      <button type="button" id="todo-done-toggle" class="btn btn-ghost btn-small todo-done-toggle" hidden></button>
+      <ul id="todo-done-list" class="ledger todo-list todo-done-list" hidden></ul>
+    </section>
+
+    <section class="card todo-card">
+      <h2 class="card-title">Someday — things we want to do</h2>
+      <p class="hint">No dates, never overdue. Restaurants, trips, places — the list you raid when you can't decide.</p>
+      <form id="wish-form">
+        <input id="wish-body" name="body" type="text" maxlength="200" required
+               placeholder="That ramen place in Bugis"
+               aria-label="Something we want to do" autocomplete="off" />
+        <p id="wish-status" class="form-error" role="alert" hidden></p>
+        <button type="submit" id="wish-submit" class="btn btn-primary">Add</button>
+      </form>
+      <p id="wish-empty" class="muted" hidden>Nothing on the list yet.</p>
+      <ul id="wish-list" class="ledger todo-list"></ul>
+      <button type="button" id="wish-done-toggle" class="btn btn-ghost btn-small todo-done-toggle" hidden></button>
+      <ul id="wish-done-list" class="ledger todo-list todo-done-list" hidden></ul>
+    </section>
+    </div>
+
+    <div id="tab-buy" role="tabpanel" aria-label="To-buy" hidden>
+    <section class="card todo-card">
+      <h2 class="card-title">To-buy <span class="wip-tag">🚧 WIP</span></h2>
+      <form id="buy-form">
+        <input id="buy-body" name="body" type="text" maxlength="200" required
+               placeholder="What do we need?"
+               aria-label="New shopping item" autocomplete="off" />
+        <label class="cat-flag">
+          <input id="buy-urgent" name="urgent" type="checkbox" />
+          <span>Urgent — need it soon</span>
+        </label>
+        <p id="buy-status" class="form-error" role="alert" hidden></p>
+        <button type="submit" id="buy-submit" class="btn btn-primary">Add</button>
+        <button type="button" id="buy-cancel" class="btn btn-ghost btn-block" hidden>Cancel edit</button>
+      </form>
+      <p id="buy-empty" class="muted" hidden>Nothing on the list.</p>
+      <ul id="buy-list" class="ledger todo-list"></ul>
+      <button type="button" id="buy-done-toggle" class="btn btn-ghost btn-small todo-done-toggle" hidden></button>
+      <ul id="buy-done-list" class="ledger todo-list todo-done-list" hidden></ul>
+    </section>
+    </div>
+
+    <div id="tab-rec" role="tabpanel" aria-label="Overview" hidden>
+    <section class="card">
+      <div class="commit-head">
+        <p class="muted commit-label">A typical month</p>
+        <p id="ov-headline" class="commit-total"></p>
+        <p id="ov-source" class="ov-sub"></p>
+      </div>
+      <p id="ov-status" class="form-error" role="alert" hidden></p>
+      <div id="ov-stack" class="ov-stack" role="img"></div>
+      <div id="ov-layers"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Month by month</h2>
+      <p id="mm-sentence" class="ov-sub"></p>
+      <div class="mm-legend">
+        <span><i class="mm-key l1"></i>Commitments</span>
+        <span><i class="mm-key l2"></i>Everyday</span>
+        <span><i class="mm-key mm-one"></i>One-offs</span>
+      </div>
+      <div id="mm-bars" class="mm-bars" role="group" aria-label="The last six months and this one"></div>
+      <div id="mm-panel" class="mm-panel"></div>
+    </section>
+
+    <section class="card">
+      <button type="button" id="oneoff-toggle" class="ov-toggle"
+              aria-expanded="false" aria-controls="oneoff-body">
+        <span class="ov-grow">
+          <span class="card-title ov-title">Big one-offs</span>
+          <span class="ov-sub">Last 12 months. Not part of a typical month.</span>
+        </span>
+        <span id="oneoff-total" class="lay-v"></span>
+        <span class="chev" aria-hidden="true">›</span>
+      </button>
+      <div id="oneoff-body" class="ov-tucked" hidden>
+        <p id="oneoff-empty" class="muted" hidden>Nothing big in the last 12 months.</p>
+        <div id="oneoff-list"></div>
+        <p id="oneoff-hint" class="hint"></p>
+      </div>
+      <p id="oneoff-status" class="form-error" role="alert" hidden></p>
+    </section>
+
+    <section class="card">
+      <div class="running-head">
+        <button type="button" id="running-toggle" class="ov-toggle"
+                aria-expanded="false" aria-controls="running-body">
+          <span class="card-title ov-title ov-grow">Running <span id="running-count" class="optional"></span></span>
+          <span class="chev" aria-hidden="true">›</span>
+        </button>
+        <button type="button" id="rec-add-open" class="ov-add"
+                aria-expanded="false" aria-controls="rec-form">+ Add</button>
+      </div>
+      <form id="rec-form" class="rec-form" hidden>
+        <label for="rec-name">What</label>
+        <input id="rec-name" name="name" type="text" maxlength="60" required
+               placeholder="Streaming, insurance premium…" autocomplete="off" />
+        <div class="form-grid">
+          <div>
+            <label for="rec-amount">Amount (SGD)</label>
+            <input id="rec-amount" name="amount" type="text" inputmode="decimal" required />
+          </div>
+          <div>
+            <label for="rec-cadence">Every</label>
+            <select id="rec-cadence" name="cadence">
+              <option value="monthly">Month</option>
+              <option value="quarterly">Quarter</option>
+              <option value="half-yearly">6 months</option>
+              <option value="yearly">Year</option>
+              <option value="once">One time</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label for="rec-category">Category</label>
+            <select id="rec-category" name="category_id" required></select>
+          </div>
+          <div>
+            <label for="rec-card">Paid with</label>
+            <select id="rec-card" name="card_id"></select>
+          </div>
+        </div>
+        <label for="rec-paidby">Paid by</label>
+        <div id="rec-paidby" class="segment" role="radiogroup" aria-label="Paid by">
+          <label><input type="radio" name="rec_paid_by" value="Alex" data-person="0" checked /><span>Alex</span></label>
+          <label><input type="radio" name="rec_paid_by" value="Sam" data-person="1" /><span>Sam</span></label>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label for="rec-next">Next due</label>
+            <input id="rec-next" name="next_due" type="date" required />
+          </div>
+          <div>
+            <label for="rec-end">Ends <span class="optional">(optional)</span></label>
+            <input id="rec-end" name="end_date" type="date" />
+          </div>
+        </div>
+        <p class="hint">An end date turns a subscription into a commitment — the registry can then say how many payments are left.</p>
+        <p id="rec-status" class="form-error" role="alert" hidden></p>
+        <button type="submit" id="rec-submit" class="btn btn-primary">Add</button>
+        <button type="button" id="rec-cancel" class="btn btn-ghost btn-block">Cancel</button>
+      </form>
+      <p id="running-status" class="form-error" role="alert" hidden></p>
+      <div id="running-body" class="ov-tucked" hidden>
+        <p id="rec-empty" class="muted" hidden>Nothing recurring yet.</p>
+        <div id="rec-list"></div>
+      </div>
+    </section>
+
+    <section id="rec-off-card" class="card" hidden>
+      <button type="button" id="stopped-toggle" class="ov-toggle"
+              aria-expanded="false" aria-controls="stopped-body">
+        <span class="card-title ov-title ov-grow">Stopped <span id="stopped-count" class="optional"></span></span>
+        <span class="chev" aria-hidden="true">›</span>
+      </button>
+      <div id="stopped-body" class="ov-tucked" hidden>
+        <div id="rec-off"></div>
+        <p class="hint">Stopped items are kept, never deleted — they still hold the history of what they charged.</p>
+      </div>
+    </section>
+    </div>
+
+    <footer class="app-footer">
+      <span id="app-version"></span> · <span class="credit">Built by Stwr</span>
+      <span id="demo-footer" hidden>
+        <br /><button type="button" id="tour-replay" class="link-btn">Show me around</button>
+        · <button type="button" id="demo-reset" class="link-btn">Reset the demo</button>
+      </span>
+    </footer>
+
+    <nav class="tab-bar" role="tablist" aria-label="Sections">
+      <button type="button" id="tab-btn-money" class="tab-btn" role="tab"
+              aria-controls="tab-money" aria-selected="true">
+        <span class="tab-icon" aria-hidden="true">💰</span>Money
+      </button>
+      <button type="button" id="tab-btn-soon" class="tab-btn" role="tab"
+              aria-controls="tab-soon" aria-selected="false">
+        <span class="tab-icon" aria-hidden="true">📅</span><span class="tab-wip" aria-hidden="true">🚧</span>Coming up
+      </button>
+      <button type="button" id="tab-btn-todos" class="tab-btn" role="tab"
+              aria-controls="tab-todos" aria-selected="false">
+        <span class="tab-icon" aria-hidden="true">✅</span><span class="tab-wip" aria-hidden="true">🚧</span>To-dos
+      </button>
+      <button type="button" id="tab-btn-buy" class="tab-btn" role="tab"
+              aria-controls="tab-buy" aria-selected="false">
+        <span class="tab-icon" aria-hidden="true">🛒</span><span class="tab-wip" aria-hidden="true">🚧</span>To-buy
+      </button>
+      <button type="button" id="tab-btn-rec" class="tab-btn" role="tab"
+              aria-controls="tab-rec" aria-selected="false">
+        <span class="tab-icon" aria-hidden="true">📊</span>Overview
+      </button>
+    </nav>
+  </main>
+
+  <!-- version first (classic, sets window.APP_VERSION), then the
+       vendored Supabase client: defer keeps both off the parse path and
+       guarantees they run before the (implicitly deferred) module -->
+  <script defer src="js/version.js"></script>
+  <script defer src="js/vendor/supabase-js-2.111.0.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

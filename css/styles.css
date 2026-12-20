@@ -1,0 +1,1629 @@
+/* The Nest — green × pastel-pink household palette */
+:root {
+  --green-deep: #29583f;
+  --green: #3a7d5c;
+  --green-soft: #ddeee4;
+  --pink: #e9a0b1;
+  --pink-soft: #fbe7ec;
+  --ink: #24332b;
+  --ink-soft: #5c6b62;
+  --bg: #f7f2ef;
+  --card: #ffffff;
+  --danger: #b3364b;
+  --danger-soft: #fdecef;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; }
+
+/* author display rules below would silently defeat the hidden attribute */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: var(--ink);
+  background: linear-gradient(160deg, var(--pink-soft), var(--bg) 45%, var(--green-soft));
+  background-attachment: fixed;
+  min-height: 100dvh;
+}
+
+.view { min-height: 100dvh; padding: 1rem; }
+.view-centered { display: grid; place-items: center; }
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  /* v1.9 density pass: phone-first padding; desktop restores 1.5rem */
+  padding: 1.1rem 1.1rem 1.2rem;
+  box-shadow: 0 8px 24px rgb(41 88 63 / 0.1);
+}
+
+.login-card { width: 100%; max-width: 24rem; }
+
+.brand { margin: 0; font-size: 2rem; color: var(--green-deep); }
+.brand-small { font-size: 1.25rem; }
+.tagline { margin: 0.25rem 0 1.25rem; color: var(--ink-soft); }
+
+label {
+  display: block;
+  margin: 0.6rem 0 0.2rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+input {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  /* 1rem minimum: smaller text makes iOS Safari auto-zoom on focus */
+  font-size: 1rem;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--green-soft);
+  border-radius: 10px;
+}
+
+input:focus {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+  border-color: var(--green);
+}
+
+textarea {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  font-size: 1rem; /* same iOS no-zoom floor as inputs */
+  font-family: inherit;
+  line-height: 1.35;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--green-soft);
+  border-radius: 10px;
+  resize: none;    /* it grows itself — no drag handle */
+  overflow-y: auto; /* scrolls only past the 2-line cap */
+}
+
+textarea:focus {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+  border-color: var(--green);
+}
+
+/* iOS gives date inputs an intrinsic width (they overflow the card)
+   and center their value; flatten to match every other field
+   (v1.9.1, caught on the phone) */
+input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  min-height: 42px; /* appearance:none collapses the native height */
+}
+/* centered value is the wanted look (v1.9.2) — only the
+   overflowing width was the bug; center explicitly since
+   appearance:none left-aligns it on some WebKit versions */
+input[type="date"]::-webkit-date-and-time-value {
+  text-align: center;
+  margin: 0;
+}
+
+.btn {
+  min-height: 44px; /* Apple minimum tap target */
+  padding: 0.6rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.btn-primary { width: 100%; margin-top: 0.9rem; background: var(--green); color: #fff; }
+.btn-primary:active { background: var(--green-deep); }
+.btn-primary:disabled { opacity: 0.6; }
+.btn-ghost { background: var(--pink-soft); color: var(--green-deep); }
+
+.form-error {
+  margin: 0.75rem 0 0;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.9rem;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-radius: 10px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.whoami { display: flex; align-items: center; gap: 0.5rem; }
+
+.user-pill {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--green-deep);
+  background: var(--pink-soft);
+  border-radius: 999px;
+}
+
+/* ── dashboard ── */
+.dash-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.dash-label { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--ink-soft); }
+
+.dash-total {
+  margin: 0.1rem 0 0;
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--green-deep);
+}
+
+.dash-compare { margin: 0.55rem 0 0; font-size: 0.82rem; line-height: 1.35; color: var(--ink-soft); }
+
+.dash-months { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--ink-soft); }
+
+.dash-cats { margin: 1rem 0 0; padding: 0; list-style: none; }
+.dash-cats li + li { margin-top: 0.6rem; }
+
+.cat-row { display: flex; justify-content: space-between; font-size: 0.875rem; font-weight: 600; }
+.cat-row > span:last-child { color: var(--green-deep); }
+
+.cat-bar {
+  height: 6px;
+  margin-top: 0.25rem;
+  background: var(--pink-soft);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.cat-bar-fill { height: 100%; background: var(--green); border-radius: 999px; }
+
+/* v1.29: rows are spans inside a button now, so the bar says block */
+.cat-bar, .cat-bar-fill { display: block; }
+
+/* v1.29: a Money category row is a button that lists its entries. The
+   negative margin gives the press a little room without moving the row. */
+.cat-tap {
+  display: block;
+  width: calc(100% + 0.8rem);
+  margin: -0.2rem -0.4rem;
+  padding: 0.2rem 0.4rem;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cat-tap:active { background: var(--green-soft); }
+
+/* excluded-from-totals categories (e.g. Giving): visible, not summed */
+.cat-excluded .cat-row { font-weight: 500; color: var(--ink-soft); }
+.cat-excluded .cat-row > span:last-child { color: var(--ink-soft); }
+
+/* ── category manager (v1.1 piece 2b) ── */
+.cat-hint { margin: 0 0 0.5rem; }
+.cat-list { margin: 0; padding: 0; list-style: none; }
+.cat-list li + li { border-top: 1px solid var(--green-soft); }
+.cat-manage-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 0.25rem;
+  font-size: 1rem;
+  font-family: inherit;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  text-align: left;
+}
+.cat-badge { margin-left: auto; font-size: 0.75rem; color: var(--ink-soft); }
+.cat-dialog {
+  border: 0;
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  width: min(92vw, 22rem);
+  box-shadow: 0 12px 40px rgba(36, 51, 43, 0.25);
+}
+.cat-dialog::backdrop { background: rgba(36, 51, 43, 0.35); }
+.cat-flag { display: flex; align-items: center; gap: 0.5rem; margin: 0.6rem 0 0; font-size: 0.9rem; }
+.cat-flag input { width: auto; }
+.btn-danger { background: var(--danger); }
+.btn-danger-ghost { color: var(--danger); }
+
+/* ── expense form ── */
+.card + .card { margin-top: 0.75rem; }
+.card-title { margin: 0 0 0.5rem; font-size: 1rem; color: var(--green-deep); }
+.optional { font-weight: 400; }
+
+select {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  font-size: 1rem;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--green-soft);
+  border-radius: 10px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+select:focus {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+  border-color: var(--green);
+}
+
+/* v1.9: Category + Paid by share one row — select left (stretched to
+   the block's height, like the amount box), pills stacked right like
+   the calc keys. Both right-side blocks share --form-aside so the
+   amount and category boxes end at the same edge. */
+:root { --form-aside: 106px; }
+.cat-paid-row { display: flex; align-items: stretch; gap: 0.4rem; margin-top: 0.6rem; }
+.cat-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cat-col label { margin: 0 0 0.2rem; }
+.cat-col select { flex: 1; }
+
+.paid-by {
+  flex-shrink: 0;
+  width: var(--form-aside);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.paid-by legend {
+  padding: 0;
+  margin: 0 0 0.2rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+/* Date + Note row (v1.11; v1.11.1 flips them): date left in the aside
+   column — rarely touched, out of the way — note flexes right and
+   auto-grows to 2 lines max, then scrolls (we rarely type more) */
+.note-date-row { display: flex; align-items: stretch; gap: 0.4rem; margin-top: 0.6rem; }
+.note-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+/* cap = 2 lines + padding + borders; inline height from resizeNote
+   clamps here and overflow-y takes over */
+/* flex:none — the JS-set height must own the box; a flex-basis would
+   fight it (and lose differently per engine) */
+.note-col textarea { flex: none; min-height: 42px; max-height: calc(2.7em + 1.2rem + 2px); }
+.note-col label, .date-col label { margin: 0 0 0.2rem; }
+.date-col { width: var(--form-aside); flex-shrink: 0; display: flex; flex-direction: column; }
+/* the narrow column: give the value every pixel, and let the type
+   breathe — idle at 0.9rem, back to the 16px floor on focus so iOS
+   has no reason to zoom the page */
+.date-col input { padding-left: 0.25rem; padding-right: 0.25rem; font-size: 0.9rem; }
+.date-col input:focus { font-size: 1rem; }
+
+.segment { display: flex; gap: 0.5rem; }
+.segment-stack { flex-direction: column; gap: 0.3rem; }
+.segment-stack span { padding: 0 0.5rem; min-height: 36px; }
+.segment label { flex: 1; margin: 0; }
+.segment input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+
+.segment span {
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: #fff;
+  border: 1px solid var(--green-soft);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.segment input:checked + span {
+  color: #fff;
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.segment input:focus-visible + span {
+  outline: 2px solid var(--green-deep);
+  outline-offset: 1px;
+}
+
+.btn-block { width: 100%; margin-top: 0.5rem; }
+
+/* ── ledger ── */
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.card-head .card-title { margin: 0; }
+
+.btn-small { min-height: 36px; padding: 0.35rem 0.9rem; font-size: 0.875rem; }
+
+
+.muted { margin: 0.25rem 0; color: var(--ink-soft); }
+
+.ledger { margin: 0; padding: 0; list-style: none; }
+
+.ledger li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--green-soft);
+}
+
+.ledger li:first-child { border-top: none; }
+
+/* ── month navigation on the dashboard ── */
+/* the ‹ tucks toward the card edge so month nav costs no extra width
+   and the comparison line can't get pushed off the card */
+.dash-label-row { display: flex; align-items: center; gap: 0.1rem; margin: 0 0 0 -0.5rem; }
+.dash-nav {
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  font-size: 1.3rem;
+  line-height: 1;
+  font-family: inherit;
+  color: var(--green-deep);
+  background: none;
+  border: none;
+  border-radius: 8px;
+}
+.dash-nav:disabled { opacity: 0.25; }
+.dash-nav:not(:disabled):active { background: var(--green-soft); }
+
+.dash-month-link {
+  padding: 0.1rem 0.2rem;
+  font-size: inherit;
+  font-family: inherit;
+  color: var(--ink-soft);
+  background: none;
+  border: none;
+  border-bottom: 1px dotted var(--ink-soft);
+}
+.dash-month-link:active { color: var(--green-deep); }
+
+/* ── inline amount calculator (v1.1 piece 4; v1.9 shares the input's
+   row) ── */
+/* ops stack 2×2 beside the input; stretch makes the input fill the
+   block's full height — a big box, because sums like 3.5+6+2 need
+   room to read */
+.amount-preview { float: right; font-weight: 700; color: var(--green-deep); }
+.amount-row { display: flex; align-items: stretch; gap: 0.4rem; }
+.amount-row input { flex: 1; min-width: 0; }
+.calc-ops {
+  display: grid;
+  width: var(--form-aside);
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.3rem;
+}
+.calc-op {
+  min-height: 36px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-family: inherit;
+  color: var(--green-deep);
+  background: var(--green-soft);
+  border: none;
+  border-radius: 10px;
+}
+.calc-op:active { background: var(--pink-soft); }
+
+/* ── day grouping + filters (v1.1 piece 3) ── */
+.ledger-filter { margin: 0 0 0.5rem; }
+.ledger-category { margin: 0 0 0.75rem; }
+
+/* ── v1.29: the scope line over a ledger opened from a Money row ── */
+.ledger-scope {
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--green-soft);
+  border-radius: 12px;
+}
+.ledger-scope[hidden] { display: none; }
+.ledger-scope-text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.ledger-scope-text strong { color: var(--green-deep); }
+.ledger-scope-actions { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+.ledger-scope-actions .btn { background: #fff; }
+.ledger li.day-header {
+  display: flex;
+  justify-content: flex-start; /* the base .ledger li space-between must not split date from total */
+  align-items: baseline;
+  flex-wrap: wrap; /* tiny screens: the FYI drops a line rather than overflowing */
+  gap: 0.15rem 0.5rem;
+  padding: 1rem 0 0.15rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border-top: none;
+}
+.ledger li.day-header + li { border-top: none; }
+/* the day's counted total (v1.10) — beside the date, the green marks
+   it as a figure, not a date */
+.day-total { color: var(--green-deep); letter-spacing: 0; }
+/* newest header's right side: the previous two days, an FYI not a
+   headline — muted, whole dollars */
+.day-fyi { margin-left: auto; font-weight: 600; letter-spacing: 0; white-space: nowrap; }
+/* oval on the newest day — the anchor the eye lands on;
+   v1.10.1: it wraps the date AND the day's total as one unit */
+.day-current {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.2rem 0.55rem;
+  color: var(--green-deep);
+  background: var(--green-soft);
+  border-radius: 999px;
+}
+
+.entry-main { min-width: 0; }
+.entry-title { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.entry-note { font-weight: 400; color: var(--ink-soft); }
+.entry-meta { margin: 0.15rem 0 0; font-size: 0.8rem; color: var(--ink-soft); }
+
+.entry-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.entry-amount { font-weight: 700; color: var(--green-deep); }
+
+.entry-actions { display: flex; gap: 0.75rem; }
+
+.btn-link {
+  padding: 0.25rem 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--green);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-link:last-child { color: var(--danger); }
+
+/* ── saved-jump (v1.10) ── */
+.form-saved {
+  margin: 0.75rem 0 0;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--green-deep);
+  background: var(--green-soft);
+  border-radius: 10px;
+}
+/* outranks the .btn-link:last-child danger rule above */
+.form-saved .btn-link { color: var(--green-deep); text-decoration: underline; font-size: inherit; }
+.entry-flash { animation: entry-flash 1.6s ease-out; }
+@keyframes entry-flash {
+  0%, 35% { background: var(--green-soft); }
+  100% { background: transparent; }
+}
+
+/* ── header jump buttons (📋 to the Ledger since v1.28, 🧮 to the month
+   since v1.29) ── */
+/* v1.29: three icons, the name and Sign out share one row. At 44px each,
+   Sign out broke onto two lines (it already did at 375px and 393px in
+   v1.28). 38px wide, still 36px tall, keeps it on one line at 375px. */
+.header-jump { min-width: 38px; padding: 0.35rem 0.4rem; }
+.whoami { gap: 0.35rem; }
+.whoami .user-pill { padding: 0.25rem 0.6rem; }
+#sign-out { padding: 0.5rem 0.7rem; white-space: nowrap; }
+
+/* ── tab bar (v1.2 ship 1) ── */
+/* room for the fixed bar + iOS home-indicator inset */
+#app-view { padding-bottom: calc(64px + env(safe-area-inset-bottom) + 1rem); }
+
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  background: var(--card);
+  border-top: 1px solid var(--green-soft);
+  padding-bottom: env(safe-area-inset-bottom);
+  box-shadow: 0 -4px 16px rgb(41 88 63 / 0.08);
+}
+
+.tab-btn {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  place-items: center;
+  min-height: 56px;
+  padding: 0.4rem 0;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: none;
+  border: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tab-btn[aria-selected="true"] { color: var(--green-deep); background: var(--green-soft); }
+.tab-icon { font-size: 1.25rem; line-height: 1; }
+/* unselected tab icons dim so the active one reads at a glance */
+.tab-btn[aria-selected="false"] .tab-icon { filter: grayscale(1) opacity(0.55); }
+
+/* ── to-dos (v1.2 ship 1) ── */
+.todo-list { margin-top: 1rem; }
+/* three flex children (check · text · delete): the text takes the slack */
+.todo-list li .entry-main { flex: 1; }
+
+.todo-check {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  margin-top: 0.1rem;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  background: #fff;
+  border: 2px solid var(--green);
+  border-radius: 999px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.todo-check:active { background: var(--green-soft); }
+.todo-done .todo-check { background: var(--green); }
+.todo-done .todo-body { text-decoration: line-through; color: var(--ink-soft); font-weight: 400; }
+.todo-due-overdue { color: var(--danger); font-weight: 700; }
+.todo-urgent-tag { color: var(--danger); font-weight: 700; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.03em; }
+.todo-done-toggle { margin-top: 1rem; }
+.todo-done-list { margin-top: 0.5rem; }
+
+/* ── cards + miles caps (v1.4 / v1.5) ── */
+.tag-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.75rem; }
+.tag-chip {
+  padding: 0.35rem 0.8rem;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--green-deep);
+  background: var(--pink-soft);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tag-chip[aria-pressed="true"] { color: #fff; background: var(--green); }
+.card-dim { opacity: 0.4; }
+.cards-best {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--green-deep);
+  background: var(--green-soft);
+  border-radius: 10px;
+}
+.cards-list li + li { margin-top: 0.75rem; }
+/* v1.28: a grid, not the manager row's flex. Top line: face · name ·
+   amount, so the amounts line up down the right edge. Under it, the note
+   and any flag span the name and amount columns. */
+.cards-list .card-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.6rem;
+  row-gap: 0.1rem;
+  padding: 0.35rem 0.25rem 0.25rem;
+}
+.card-row-name { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.card-row > .card-row-note,
+.card-row > .card-row-retired,
+.card-row > .card-row-stale { grid-column: 2 / -1; margin-top: 0; }
+
+/* CSS-drawn mini card face (v1.6): base colour always paints; the
+   gradient + chip + network circles layer on where supported */
+.mini-card {
+  flex-shrink: 0;
+  width: 46px;
+  height: 30px;
+  border-radius: 5px;
+  position: relative;
+  background-color: var(--card-c, var(--green));
+  background-image: linear-gradient(
+    125deg,
+    color-mix(in srgb, var(--card-c) 80%, white),
+    var(--card-c) 45%,
+    color-mix(in srgb, var(--card-c) 55%, black)
+  );
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2), 0 1px 3px rgb(36 51 43 / 0.3);
+}
+.mini-card::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 11px;
+  width: 9px;
+  height: 7px;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #e8c97a, #c9a24e);
+}
+.mini-card::after {
+  content: "";
+  position: absolute;
+  right: 5px;
+  bottom: 4px;
+  width: 15px;
+  height: 9px;
+  background:
+    radial-gradient(circle at 32% 50%, rgb(255 255 255 / 0.85) 0 44%, transparent 46%),
+    radial-gradient(circle at 68% 50%, rgb(255 255 255 / 0.45) 0 44%, transparent 46%);
+}
+
+/* real card faces (v1.7) — bank art is landscape-ish but varies; contain keeps it honest */
+.mini-card-img {
+  flex-shrink: 0;
+  width: 46px;
+  height: 30px;
+  object-fit: contain;
+}
+
+/* visual card picker on the expense form (v1.7; grid since v1.7.1 —
+   every card visible, one tap, no sliding) */
+.card-picker {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+  padding: 0.3rem 0;
+}
+.card-pick {
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  padding: 6px 3px 4px;
+  min-width: 0;
+  font-family: inherit;
+  font-size: 0.62rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  background: #fff;
+  border: 2px solid var(--green-soft);
+  border-radius: 10px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.card-pick[aria-selected="true"] {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-deep);
+  font-weight: 700;
+}
+.card-pick .mini-card-img,
+.card-pick .mini-card { width: 100%; max-width: 64px; height: 40px; object-fit: contain; }
+.card-pick-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-color-input {
+  width: 100%;
+  height: 44px;
+  padding: 0.2rem;
+  border: 1px solid var(--green-soft);
+  border-radius: 10px;
+  background: #fff;
+}
+/* v1.28: two lines, then "…"; the full note is in the editor */
+.card-row-note {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+.card-row-amount { font-size: 0.875rem; font-weight: 600; color: var(--green-deep); text-align: right; white-space: nowrap; }
+.card-row-amount.card-over { color: var(--danger); }
+.card-bar-over { background: var(--danger); }
+
+/* ── version marker (v1.2 piece 0) ── */
+.app-footer {
+  margin-top: 1.5rem;
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 1.9;
+  color: var(--ink-soft);
+  opacity: 0.7;
+}
+.app-footer a, .link-btn { color: var(--green-deep); }
+.link-btn {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* demo mode's sign-in: one button, no password */
+.demo-login { display: grid; gap: 0.75rem; }
+.demo-note { margin: 0; color: var(--ink-soft); font-size: 0.95rem; line-height: 1.45; }
+.demo-credit {
+  margin: 0.25rem 0 0;
+  text-align: center;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+}
+
+@media (min-width: 700px) {
+  .view { padding: 2rem; }
+  #app-view { max-width: 40rem; margin: 0 auto; }
+  .card { padding: 1.5rem; }
+}
+
+/* ── v1.13.0: per-category month-on-month + ledger cap ── */
+.cat-values {
+  color: var(--green-deep);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.05rem;
+}
+
+.cat-delta {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* up is the direction worth noticing in a spending list */
+.cat-delta-up { color: var(--danger); }
+.cat-delta-down { color: var(--green); }
+
+.ledger-more {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+}
+
+/* ── v1.14: recurring commitments ── */
+/* The due strip sits above the form: it is the first thing to deal
+   with on opening, and it removes itself when nothing is owed. */
+.due-card { border-top: 4px solid var(--pink); padding-top: 0.7rem; padding-bottom: 0.7rem; }
+
+.count-pill {
+  padding: 0.15rem 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--green);
+  border-radius: 999px;
+}
+
+/* v1.19: one line when folded, so it never takes the log form off the
+   first screen; the rows inside are compact for the same reason. */
+.due-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  font-family: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.due-toggle:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.due-toggle .card-title { margin: 0; font-weight: 700; }
+.due-sum { display: inline-flex; align-items: center; gap: 0.5rem; flex: 1 1 auto; min-width: 0; }
+.due-total {
+  font-weight: 800;
+  color: var(--green-deep);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.chev { color: var(--ink-soft); font-size: 1.2rem; line-height: 1; transition: transform 0.15s; }
+[aria-expanded="true"] > .chev { transform: rotate(90deg); }
+
+.due-body { margin-top: 0.5rem; }
+.due-confirm-all { margin-top: 0.55rem; }
+
+.due-list { display: flex; flex-direction: column; gap: 0.4rem; }
+
+.due-row {
+  padding: 0.5rem 0.6rem;
+  background: var(--bg);
+  border-radius: 10px;
+}
+
+.due-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.due-left { flex: 1 1 auto; min-width: 0; }
+/* v1.23: which items the Confirm button takes */
+.due-tick { flex: none; display: flex; align-items: center; }
+.due-tick input { width: 22px; height: 22px; margin: 0; accent-color: var(--green); }
+.due-link-danger { color: var(--danger); }
+.due-right { flex: none; text-align: right; white-space: nowrap; }
+
+.due-name { font-weight: 700; font-size: 0.95rem; overflow-wrap: anywhere; }
+/* v1.31: where it's paid from, small after the bold name; a short
+   label stays on one line, a full card name may wrap */
+.due-tag { font-weight: 500; font-size: 0.76rem; color: var(--ink-soft); }
+.due-tag-short { white-space: nowrap; }
+.due-sub { margin-top: 0.1rem; }
+
+.due-links { font-size: 0.76rem; font-weight: 600; color: var(--ink-soft); }
+.due-link {
+  padding: 0.15rem 0;
+  font: inherit;
+  color: var(--green);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.due-link[aria-expanded="true"] { color: var(--green-deep); text-decoration: underline; }
+
+.due-amt {
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--green-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  padding: 0.1rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.badge-late { color: var(--danger); background: var(--danger-soft); }
+.badge-today { color: var(--green-deep); background: var(--green-soft); }
+.badge-quiet { color: var(--ink-soft); background: var(--green-soft); }
+
+.due-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+.due-actions .btn { flex: 1 1 auto; }
+
+.edit-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+.edit-row input { flex: 1 1 auto; min-width: 0; }
+
+.hint {
+  margin: 0.4rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+/* ── v1.19: what the Money total is made of ── */
+.dash-outflow { margin: 0.3rem 0 0; font-size: 0.85rem; font-weight: 600; line-height: 1.35; color: var(--green-deep); }
+.dash-split { margin-top: 0.7rem; }
+.dash-split .split-box { padding: 0.45rem 0.3rem; }
+.dash-split .v { font-size: 0.98rem; }
+
+/* ── the commitments headline ── */
+.commit-head { text-align: center; }
+.commit-label { margin: 0; }
+
+.commit-total {
+  margin: 0.1rem 0 0;
+  font-size: 2.1rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--green-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.commit-split { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+
+.split-box {
+  flex: 1;
+  padding: 0.6rem 0.7rem;
+  text-align: center;
+  background: var(--bg);
+  border-radius: 12px;
+}
+.split-box .k { font-size: 0.72rem; font-weight: 600; color: var(--ink-soft); }
+.split-box .v {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--green-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── the registry list ── */
+.reg-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--green-soft);
+}
+.reg-row:last-child { border-bottom: none; }
+.reg-main { flex: 1 1 auto; min-width: 0; }
+.reg-name { font-weight: 700; font-size: 0.95rem; }
+.reg-meta { margin-top: 0.1rem; font-size: 0.78rem; line-height: 1.35; color: var(--ink-soft); }
+.reg-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
+  text-align: right;
+  white-space: nowrap;
+}
+.reg-amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.reg-cad { font-size: 0.72rem; color: var(--ink-soft); }
+.reg-off { opacity: 0.55; }
+
+/* v1.23: three tight lines, amount column on the right */
+.reg-row.reg-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 0.6rem;
+  row-gap: 0.1rem;
+  align-items: baseline;
+}
+.reg-grid > :nth-child(even) { text-align: right; white-space: nowrap; }
+.reg-grid .reg-meta { margin-top: 0; }
+.reg-grid .runway { grid-column: 1 / -1; justify-self: start; margin-top: 0.2rem; }
+
+.runway {
+  display: inline-block;
+  margin-top: 0.3rem;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--green-deep);
+  background: var(--green-soft);
+  border-radius: 8px;
+}
+
+/* two fields per row on the commitment form, stacking on narrow screens */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 0.6rem;
+}
+/* min-width: a date input's intrinsic width would otherwise push the
+   right-hand column past the card edge */
+.form-grid > div { min-width: 0; }
+@media (max-width: 22rem) { .form-grid { grid-template-columns: 1fr; } }
+
+/* ── v1.15: Coming up ── */
+.soon-charges {
+  margin: 0 0 0.6rem;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--green-deep);
+  background: var(--green-soft);
+  border-radius: 10px;
+}
+
+.soon-day {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0.9rem 0 0.35rem;
+  padding-bottom: 0.2rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--green-deep);
+  border-bottom: 1px solid var(--green-soft);
+}
+.soon-day:first-child { margin-top: 0; }
+.soon-rel { font-weight: 600; color: var(--ink-soft); }
+
+.soon-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.45rem 0;
+}
+
+.soon-icon { font-size: 0.95rem; line-height: 1.4; }
+.soon-main { flex: 1 1 auto; min-width: 0; }
+.soon-title { font-size: 0.92rem; font-weight: 600; }
+.soon-meta { margin-top: 0.05rem; font-size: 0.78rem; color: var(--ink-soft); }
+.soon-amt {
+  font-weight: 700;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* five tabs: the labels need the room, so the bar tightens up */
+.tab-btn { padding: 0 0.15rem; }
+.tab-btn { font-size: 0.68rem; }
+
+/* v1.15.1: the charges summary opens to show its own workings */
+.soon-charges {
+  display: block;
+  width: 100%;
+  margin: 0 0 0.6rem;
+  padding: 0.55rem 0.7rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: left;
+  color: var(--green-deep);
+  background: var(--green-soft);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.soon-charges:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+.soon-charge-list {
+  margin: -0.2rem 0 0.7rem;
+  padding: 0.5rem 0.7rem;
+  background: var(--bg);
+  border-radius: 10px;
+}
+
+.charge-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.25rem 0;
+  font-size: 0.82rem;
+}
+.charge-when { width: 4.2rem; flex: none; color: var(--ink-soft); }
+.charge-name { flex: 1 1 auto; min-width: 0; }
+.charge-amt { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* charges past the month boundary are the second fact, not the headline */
+.charge-later { color: var(--ink-soft); }
+.charge-later .charge-amt { font-weight: 600; }
+
+/* ── v1.16: cap state on the card tile ── */
+/* The question "have I maxed this out?" is asked while choosing a
+   card, so the answer belongs on the card, not three scrolls down. */
+/* v1.16.1: the field label IS the jump — one affordance, not two.
+   It has to keep reading as a label while being visibly tappable, so
+   it borrows the label's metrics and spends the difference on colour,
+   an underline and a stated destination. */
+.field-jump {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin: 0.6rem 0 0.2rem;
+  padding: 0;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--green);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.field-jump:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+.field-jump-hint {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--green-deep);
+  background: var(--green-soft);
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+}
+.field-jump-hint::after { content: " ↓"; }
+
+.cap-bar {
+  display: block;
+  width: 100%;
+  max-width: 64px;
+  height: 3px;
+  background: var(--green-soft);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.cap-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--green);
+  border-radius: 999px;
+}
+
+/* nearly there: the bar warns before the tile does */
+.card-pick-near .cap-bar-fill { background: var(--pink); }
+
+/* full — no bonus earn left this month. The art desaturates so a
+   capped card reads as "spent" at a glance even before the words. */
+.card-pick-full { border-color: var(--danger); }
+.card-pick-full .mini-card-img,
+.card-pick-full .mini-card { filter: grayscale(0.8) opacity(0.55); }
+.card-pick-full .cap-bar-fill { background: var(--danger); }
+.card-pick-full .card-pick-name { color: var(--danger); }
+
+/* a selected card that is also full: selection still reads first */
+.card-pick-full[aria-selected="true"] {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+/* v1.17: a card whose earn rule has aged out. Said in the Cards area,
+   never on the picker tile — the tile answers "am I maxed out", and a
+   second unrelated warning there is exactly the clutter just removed. */
+.card-row-retired {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.card-row-stale {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--danger);
+}
+
+/* ── v1.20: Overview ── */
+/* These passed a colour-blind check with their direct labels and the
+   gaps between segments; green-and-pink-only sets failed it. So the blue
+   stays, on this one bar. (A fourth, gold, went with the Giving layer in
+   v1.22.) Month by month (v1.27) adds amber for One-offs: in simulated
+   colour-blind views it sits further from both green and pink than they
+   sit from each other. */
+:root {
+  --l1: #2e8b5e;
+  --l2: #d9668a;
+  --l3: #3b82c4;
+  --l-oneoff: #d99a3d;
+}
+.l1 { background: var(--l1); }
+.l2 { background: var(--l2); }
+.l3 { background: var(--l3); }
+
+.ov-sub { display: block; margin: 0.25rem 0 0; font-size: 0.8rem; font-weight: 400; line-height: 1.35; color: var(--ink-soft); }
+.ov-title { display: block; margin: 0; font-weight: 700; }
+.ov-grow { flex: 1 1 auto; min-width: 0; }
+.ov-tucked { margin-top: 0.4rem; }
+
+.ov-stack { display: flex; gap: 2px; height: 16px; margin: 0.9rem 0 0.35rem; }
+.ov-seg { min-width: 3px; }
+.ov-seg:first-child { border-radius: 8px 0 0 8px; }
+.ov-seg:last-child { border-radius: 0 8px 8px 0; }
+
+/* every row that opens */
+.ov-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  font-family: inherit;
+  font-size: 1rem;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ov-toggle:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+.lay { border-bottom: 1px solid var(--green-soft); }
+.lay:last-child { border-bottom: none; }
+.lay-toggle { padding: 0.5rem 0; }
+.dot { flex: none; width: 12px; height: 12px; border-radius: 4px; }
+.lay-n { flex: 1 1 auto; min-width: 0; font-size: 0.95rem; font-weight: 700; }
+.lay-sub { display: block; font-size: 0.76rem; font-weight: 400; color: var(--ink-soft); }
+.lay-v {
+  font-weight: 800;
+  color: var(--green-deep);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+}
+.ov-body { padding-bottom: 0.7rem; }
+
+.grp { margin-top: 0.5rem; }
+.grp .ov-body { padding-bottom: 0.2rem; }
+.grp-toggle {
+  min-height: 40px;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--green-deep);
+  background: var(--green-soft);
+  border-radius: 8px;
+}
+
+.reg-row.mini { padding: 0.5rem 0.1rem; }
+.reg-row.mini .reg-name { font-size: 0.88rem; font-weight: 600; overflow-wrap: anywhere; }
+.reg-row.mini .reg-amt { font-size: 0.88rem; }
+/* v1.21: a row that opens its editor */
+.reg-tap {
+  width: 100%;
+  align-items: center;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border-width: 0 0 1px;
+  border-style: solid;
+  border-color: var(--green-soft);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.reg-tap:active { background: var(--green-soft); }
+.reg-tap:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+
+.ov-cats { margin-top: 0.2rem; }
+
+/* month by month (v1.27) */
+.mm-one { background: var(--l-oneoff); }
+.mm-legend { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; margin: 0.5rem 0 0.3rem; font-size: 0.76rem; color: var(--ink-soft); }
+.mm-key { display: inline-block; width: 10px; height: 10px; margin-right: 0.3rem; border-radius: 3px; vertical-align: -1px; }
+
+.mm-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 0.3rem;
+}
+.mm-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  height: 168px;
+  padding: 0 1px;
+  font-family: inherit;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mm-col:disabled { cursor: default; }
+.mm-col[aria-pressed="true"] { background: var(--pink-soft); outline: 2px solid var(--pink); }
+.mm-col:focus-visible { outline: 2px solid var(--green); }
+.mm-bar { display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; }
+.mm-seg { display: block; width: 100%; max-width: 30px; margin: 0 auto; }
+.mm-bar > :first-child { border-radius: 5px 5px 0 0; }
+/* this month is still running: lighter, and labelled "so far" */
+.mm-now .mm-seg { opacity: 0.55; }
+.mm-fig {
+  margin-bottom: 0.2rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--green-deep);
+  white-space: nowrap;
+}
+.mm-lab {
+  margin-top: 0.2rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.mm-col:disabled .mm-lab { opacity: 0.5; }
+.mm-col[aria-pressed="true"] .mm-lab { color: var(--green-deep); }
+.mm-sub { min-height: 0.75rem; padding-bottom: 0.1rem; font-size: 0.55rem; text-align: center; color: var(--ink-soft); }
+
+.mm-panel { margin-top: 0.6rem; }
+.mm-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--green-deep);
+  background: var(--green-soft);
+  border-radius: 8px;
+}
+.mm-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.28rem 0.5rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.mm-line > span:last-child { flex: none; }
+
+/* running, with its add button beside the toggle */
+.running-head { display: flex; align-items: center; gap: 0.75rem; }
+.ov-add {
+  flex: none;
+  min-height: 44px;
+  padding: 0 0.1rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--green);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.rec-form { margin: 0.2rem 0 0.8rem; }
+
+/* the way across from Money */
+.link-row {
+  display: block;
+  margin-top: 0.7rem;
+  padding: 0.4rem 0;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--green);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+
+/* ── v1.24: money in ── */
+.flow-split { margin-top: 0.7rem; }
+.flow-split .split-box { display: flex; flex-direction: column; padding: 0.45rem 0.3rem; }
+.flow-split .v { font-size: 0.98rem; }
+.flow-in-box {
+  font-family: inherit;
+  border: 1px solid var(--green-soft);
+  cursor: pointer;
+}
+.flow-in-box:active { background: var(--green-soft); }
+.flow-left-kept { background: var(--green-soft); }
+.flow-left-kept .v { color: var(--green-deep); }
+.flow-left-short { background: var(--danger-soft); }
+.flow-left-short .v { color: var(--danger); }
+.flow-hint:empty { display: none; }
+
+.flow-add {
+  display: block;
+  width: 100%;
+  margin-top: 0.7rem;
+  padding: 0.6rem;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--green);
+  background: none;
+  border: 1.5px dashed var(--green);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.flow-add:active { background: var(--green-soft); }
+
+.inflow-subtotals {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 0.2rem;
+  padding-bottom: 0.45rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--green-soft);
+}
+.inflow-list { list-style: none; margin: 0; padding: 0; }
+.inflow-list li + li { border-top: 1px solid var(--green-soft); }
+.inflow-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.6rem 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+}
+button.inflow-row { cursor: pointer; }
+.inflow-text { flex: 1; min-width: 0; }
+.inflow-title { font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.inflow-tag {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  vertical-align: 0.1em;
+  border-radius: 999px;
+  color: var(--green-deep);
+  background: var(--green-soft);
+}
+.inflow-tag-both { color: #7a3b4c; background: var(--pink-soft); }
+.inflow-meta { display: block; font-size: 0.8rem; color: var(--ink-soft); }
+.inflow-amount { font-weight: 800; color: var(--green-deep); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.inflow-pair { display: flex; gap: 0.5rem; }
+.inflow-pair > div { flex: 1; min-width: 0; }
+.inflow-field { margin: 0.6rem 0 0; padding: 0; border: none; }
+.inflow-field legend {
+  padding: 0;
+  margin: 0 0 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+/* ── v1.25: the $ shortcut ── */
+/* filled green so it stands out from the pale 📋 and the pills */
+.money-jump {
+  min-width: 38px; /* v1.29: was 44px, see the header jump buttons */
+  padding: 0.35rem 0.4rem;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #fff;
+  background: var(--green);
+}
+.money-jump:active { background: var(--green-deep); }
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  margin: -0.25rem -0.35rem 0;
+}
+.sheet-head .card-title { margin: 0; text-align: center; flex: 1; }
+.sheet-flow { margin: 0.6rem 0 0.7rem; }
+
+/* ── release 2: the bank-alert pile ── */
+/* Due now's strip and rows, with a green edge so the two don't read as
+   one list. The shop name and the bank's line are the bank's text. */
+.pile-card { border-top-color: var(--green); }
+.pile-meta { font-size: 0.76rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+.pile-meta-ask { color: var(--danger); }
+.pile-bank { font-size: 0.78rem; color: var(--ink-soft); overflow-wrap: anywhere; margin: 0.3rem 0 0; }
+.pile-tick input:disabled { opacity: 0.35; }
+.pile-refund { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.4rem; }
+.pile-refund input { width: 7rem; }
+.review-line {
+  margin: 0 0 0.7rem;
+  padding: 0.5rem 0.6rem;
+  background: var(--bg);
+  border-radius: 10px;
+}
+.review-bank { margin: 0 0 0.3rem; font-size: 0.8rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+.review-line .btn-link { color: var(--green); font-size: 0.8rem; text-align: left; }
+
+/* Showcase: screens built but not taken further are marked work in progress. */
+.wip-tag {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.1rem 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+  color: #6b4a00;
+  background: #fdf0c8;
+  border-radius: 999px;
+}
+.tab-btn { position: relative; }
+.tab-wip {
+  position: absolute;
+  top: 4px;
+  left: calc(50% + 6px);
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+/* ── demo tour (js/demo/tour.js): spotlight, tap-catchers, bubble ── */
+/* The bubble is dark green, against the app's white cards, so it reads
+   as the guide talking rather than part of the screen. */
+.tour-ring {
+  position: fixed;
+  z-index: 60;
+  border-radius: var(--radius);
+  outline: 3px solid var(--pink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 9999px rgb(20 40 30 / 0.62);
+  pointer-events: none;
+}
+.tour-block { position: fixed; z-index: 61; }
+.tour-block.tour-dim { background: rgb(20 40 30 / 0.62); }
+.tour-bubble {
+  position: fixed;
+  z-index: 62;
+  box-sizing: border-box;
+  padding: 14px 16px 12px;
+  color: #f4f1ec;
+  background: #1d4732;
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 2px var(--pink), 0 10px 30px rgb(0 0 0 / 0.35);
+}
+.tour-arrow {
+  position: fixed;
+  z-index: 62;
+  width: 14px;
+  height: 14px;
+  background: #1d4732;
+  transform: rotate(45deg);
+}
+.tour-title { margin: 0 0 4px; font-size: 1.02rem; color: #f6c9d4; }
+.tour-body { margin: 0 0 10px; font-size: 0.92rem; line-height: 1.4; }
+.tour-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: #cfe0d6;
+}
+.tour-dots { white-space: nowrap; }
+.tour-dots i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.25);
+}
+.tour-dots i.on { background: #f6c9d4; }
+.tour-btns { display: flex; gap: 6px; align-items: center; margin-left: auto; }
+.tour-skip, .tour-next, .tour-wait {
+  min-height: 36px;
+  padding: 7px 14px;
+  font: inherit;
+  font-weight: 700;
+  border: 0;
+  border-radius: 999px;
+}
+.tour-skip { color: #cfe0d6; background: none; cursor: pointer; }
+.tour-next { color: #1d4732; background: var(--pink); cursor: pointer; }
+.tour-wait { display: inline-flex; align-items: center; color: #fff; background: rgb(255 255 255 / 0.14); }
