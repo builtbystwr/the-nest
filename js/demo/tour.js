@@ -278,13 +278,16 @@ function run(tour) {
     if (!frame) frame = requestAnimationFrame(place);
   };
 
-  // an act step shows what to do in place of Next, until it can't be done
+  // an act step shows what to do in place of Next, until it can't be
+  // done; while it waits, Skip passes over just that step, and a step
+  // that only points offers End tour instead
   function setWait(step) {
     const waiting = step.wait?.(state) ?? null;
     if (wait.textContent === (waiting ?? "") && wait.hidden === !waiting) return;
     wait.hidden = !waiting;
     wait.textContent = waiting ?? "";
     next.hidden = Boolean(waiting);
+    skip.textContent = waiting ? "Skip" : "End tour";
   }
 
   function show(i) {
@@ -342,7 +345,7 @@ function run(tour) {
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else show(index + 1);
   });
-  skip.addEventListener("click", stop);
+  skip.addEventListener("click", () => (next.hidden && index < STEPS.length - 1 ? show(index + 1) : stop()));
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", schedule);
   document.addEventListener("keydown", onKey);
@@ -352,7 +355,9 @@ function run(tour) {
     const step = STEPS[index];
     if (step.done && !finishedStep && step.done(state)) {
       finishedStep = true;
-      setTimeout(() => !tour.stopped && show(index + 1), 600);
+      // a Skip in the pause has already moved on
+      const at = index;
+      setTimeout(() => !tour.stopped && index === at && show(at + 1), 600);
     } else if (!finishedStep) setWait(step);
     schedule();
   }, 250);
