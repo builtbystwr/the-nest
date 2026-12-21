@@ -26,7 +26,7 @@ import {
 import { todosView } from "./todos-view.js";
 import { horizon, upcomingCharges, endOfMonth, dayList, isMonthlyCharge } from "./horizon-view.js";
 import { defaultCategoryId, defaultCardId, usageRank } from "./category-default.js";
-import { cardSummary, bestNextCard, normalizeTags, allTags, cardsForTag } from "./cards-math.js";
+import { cardSummary, bestNextCard, normalizeTags, allTags, cardsForTag, pickerCapTier } from "./cards-math.js";
 import { evaluateAmount, hasOperator, leadingNumber } from "./amount-expr.js";
 import { isOffline, toCents } from "./helpers.js";
 import {
@@ -1403,7 +1403,12 @@ function syncCardPicker() {
       // empty gauge would read as "nothing spent".
       const state = card ? capState.get(card.id) : null;
       if (state?.capCents != null) {
-        const filled = Math.min(100, Math.round((state.spentCents / state.capCents) * 100));
+        // Red only when maxed, orange from 90%. A maxed card's bar is
+        // drawn full even with a few dollars left, so the bar and the
+        // grey art agree.
+        const tier = pickerCapTier(state);
+        const filled =
+          tier === "full" ? 100 : Math.min(100, Math.round((state.spentCents / state.capCents) * 100));
         const bar = document.createElement("span");
         bar.className = "cap-bar";
         const fill = document.createElement("span");
@@ -1412,14 +1417,14 @@ function syncCardPicker() {
         bar.append(fill);
         pick.append(bar);
 
-        if (state.overCap) {
-          // v1.16.2: no "FULL" word. The red border, the greyed art and
-          // the red name already say it, and at four columns a fourth
-          // signal was noise — a user: "too many words gets messy
-          // visually". The state still reaches a screen reader through
-          // the aria-label below, which is where the words belong.
+        if (tier === "full") {
+          // v1.16.2: no "FULL" word. The greyed art and the full bar
+          // already say it, and at four columns more signals are noise
+          // — a user: "too many words gets messy visually". The state
+          // still reaches a screen reader through the aria-label below,
+          // which is where the words belong.
           pick.classList.add("card-pick-full");
-        } else if (filled >= 80) {
+        } else if (tier === "near") {
           pick.classList.add("card-pick-near");
         }
         // the exact headroom without spending tile space on it — and

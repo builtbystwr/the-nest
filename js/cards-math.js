@@ -40,6 +40,18 @@ export function cardSummary(expenses, cards, monthDate, todayIso = null) {
   });
 }
 
+// The picker tile's colour, from one cardSummary row. Red ("full")
+// means maxed, and a few dollars of room counts as maxed: anything
+// under $4.99 left. Orange ("near") is 90% of the cap and over.
+// Display only: overCap, which the advice above and below rests on,
+// is unchanged.
+export function pickerCapTier(c) {
+  if (c.capCents == null) return null;
+  if (c.remainingCents < 499) return "full";
+  if (c.spentCents * 10 >= c.capCents * 9) return "near";
+  return null;
+}
+
 // v1.18: a retired card takes no part in the advice. v1.26: nor does a
 // bills-only card, which is never picked by hand, so recommending it
 // answers a question nobody is asking. Both keep their spend in

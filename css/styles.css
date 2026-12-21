@@ -1178,22 +1178,23 @@ select:focus {
   border-radius: 999px;
 }
 
-/* nearly there: the bar warns before the tile does */
-.card-pick-near .cap-bar-fill { background: var(--pink); }
+/* nearly there: the bar warns before the tile does. Orange from 90%,
+   so red (below) only ever means maxed. The One-offs amber from Month
+   by month, which a colour-blind check placed clear of both green and
+   pink. */
+.card-pick-near .cap-bar-fill { background: var(--l-oneoff); }
 
 /* full — no bonus earn left this month. The art desaturates so a
-   capped card reads as "spent" at a glance even before the words. */
-.card-pick-full { border-color: var(--danger); }
+   capped card reads as "spent" at a glance even before the words.
+   Quieter than it was: a red border and red name pulled the eye away
+   from the selected card the picker is there to confirm — the greyed
+   art and the thin bar say it enough. A full card that is selected
+   looks like any selected card. Every full bar takes the same softer
+   red. Maxed = less than $4.99 left (pickerCapTier). The Cards area
+   keeps its own red. */
 .card-pick-full .mini-card-img,
 .card-pick-full .mini-card { filter: grayscale(0.8) opacity(0.55); }
-.card-pick-full .cap-bar-fill { background: var(--danger); }
-.card-pick-full .card-pick-name { color: var(--danger); }
-
-/* a selected card that is also full: selection still reads first */
-.card-pick-full[aria-selected="true"] {
-  border-color: var(--danger);
-  background: var(--danger-soft);
-}
+.card-pick-full .cap-bar-fill { background: var(--pink); }
 
 /* v1.17: a card whose earn rule has aged out. Said in the Cards area,
    never on the picker tile — the tile answers "am I maxed out", and a
