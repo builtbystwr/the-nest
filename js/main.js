@@ -26,7 +26,7 @@ import {
 import { todosView } from "./todos-view.js";
 import { horizon, upcomingCharges, endOfMonth, dayList, isMonthlyCharge } from "./horizon-view.js";
 import { defaultCategoryId, defaultCardId, usageRank } from "./category-default.js";
-import { cardSummary, bestNextCard, normalizeTags, allTags, cardsForTag, pickerCapTier } from "./cards-math.js";
+import { cardSummary, bestNextCard, normalizeTags, allTags, cardsForTag, pickerCapTier, pickerCapLabel } from "./cards-math.js";
 import { evaluateAmount, hasOperator, leadingNumber } from "./amount-expr.js";
 import { isOffline, toCents } from "./helpers.js";
 import {
@@ -1465,12 +1465,7 @@ function syncCardPicker() {
         }
         // the exact headroom without spending tile space on it — and
         // the only form a screen reader gets at all
-        pick.setAttribute(
-          "aria-label",
-          state.overCap
-            ? `${card.name} — bonus cap reached (${sgd.format(state.capCents / 100)})`
-            : `${card.name} — ${sgd.format(state.remainingCents / 100)} of cap left`,
-        );
+        pick.setAttribute("aria-label", pickerCapLabel(state, (n) => sgd.format(n)));
       }
       pick.addEventListener("click", () => {
         cardSelect.value = o.value;

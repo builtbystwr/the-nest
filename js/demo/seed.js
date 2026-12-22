@@ -256,10 +256,12 @@ export function buildSeed(now, users) {
 
   // The three waiting for a tick, from the last day. The foreign one
   // needs its S$ amount typed: the bank bills it later at its own rate.
+  // It is the oldest, so the bottom of the list: a first tap on the top
+  // one should tick it.
   pendingCharges.push(
+    alert("HSBC", "0003", "USD", 129, "BOOKING.COM", 23),
     alert("Citi", "0002", "SGD", 46.8, "SUSHI EXPRESS", 20),
     alert("DBS", "0001", "SGD", 63.15, "FAIRPRICE FINEST", 6),
-    alert("HSBC", "0003", "USD", 129, "BOOKING.COM", 2),
   );
 
   return {

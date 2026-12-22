@@ -52,6 +52,17 @@ export function pickerCapTier(c) {
   return null;
 }
 
+// What a screen reader says for a capped card's picker tile.
+// Follows the tier, so it agrees with the look, but a card with a few
+// dollars left says so — "cap reached" wouldn't be true yet. `money`
+// turns dollars into text; main.js passes its own formatter.
+export function pickerCapLabel(c, money) {
+  if (c.overCap) return `${c.name} — bonus cap reached (${money(c.capCents / 100)})`;
+  const left = money(c.remainingCents / 100);
+  if (pickerCapTier(c) === "full") return `${c.name} — ${left} left, counted as maxed`;
+  return `${c.name} — ${left} of cap left`;
+}
+
 // v1.18: a retired card takes no part in the advice. v1.26: nor does a
 // bills-only card, which is never picked by hand, so recommending it
 // answers a question nobody is asking. Both keep their spend in
