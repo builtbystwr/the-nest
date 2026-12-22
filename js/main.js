@@ -1,6 +1,7 @@
 import { supabase } from "./supabase.js";
 import { DEMO, PEOPLE } from "./config.js";
-import { DEMO_USERS, demoToured, openedPage, resetDemo } from "./demo/client.js";
+import { DEMO_USERS, demoToured, fromHomeScreen, openedPage, resetDemo } from "./demo/client.js";
+import { setUpInstall } from "./demo/install.js";
 import { displayNameFor } from "./identity.js";
 import { summarize, categoryLabel, monthKey } from "./dashboard-math.js";
 import { ledgerView, dayTotal, recentDayTotals, capGroups, listedTotal } from "./ledger-view.js";
@@ -262,7 +263,9 @@ if (DEMO) {
     supabase.auth.signInWithPassword({ email: DEMO_USERS[0].email, password: "demo" });
     if (!demoToured()) tour();
   };
-  document.getElementById("demo-start").addEventListener("click", start);
+  if (fromHomeScreen() && !demoToured()) tour(); // signed in already (client.js)
+  const tryDemo = setUpInstall(start);
+  document.getElementById("demo-start").addEventListener("click", tryDemo);
   // The video plays over the front page, and over the app from the top bar
   // or the footer. Its opening press is the tap a phone needs before it
   // allows sound.
@@ -293,7 +296,7 @@ if (DEMO) {
   document.getElementById("video-close").addEventListener("click", () => filmDialog.close());
   filmTry.addEventListener("click", () => {
     filmDialog.close();
-    start();
+    tryDemo();
   });
   document.getElementById("tour-replay").addEventListener("click", tour);
   document.getElementById("demo-reset").addEventListener("click", () => {

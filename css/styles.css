@@ -879,6 +879,26 @@ select:focus {
   outline: 2px solid var(--pink);
   outline-offset: 14px;
 }
+/* beside it, the code that opens the demo on the visitor's own phone */
+.scan {
+  position: fixed;
+  top: 50%;
+  left: calc(50% + 195px + 62px); /* half the phone, then a gap */
+  width: 188px;
+  transform: translateY(-50%);
+  color: #f4efe4;
+}
+.scan img {
+  display: block;
+  width: 148px;
+  padding: 8px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--pink);
+}
+.scan h2 { margin: 18px 0 4px; font-size: 1.15rem; line-height: 1.3; text-wrap: balance; }
+.scan p { margin: 0; font-size: 0.88rem; color: #b9cdc1; text-wrap: balance; }
+@media (max-width: 919px) { .scan { display: none; } }
 /* a phone shows no scrollbar */
 .in-phone, .in-phone * { scrollbar-width: none; }
 .in-phone::-webkit-scrollbar, .in-phone ::-webkit-scrollbar { display: none; }
@@ -1722,3 +1742,124 @@ button.inflow-row { cursor: pointer; }
 .tour-skip { color: #cfe0d6; background: none; cursor: pointer; }
 .tour-next { color: #1d4732; background: var(--pink); cursor: pointer; }
 .tour-wait { display: inline-flex; align-items: center; color: #fff; background: rgb(255 255 255 / 0.14); }
+
+/* ── add the demo to the Home Screen (js/demo/install.js) ── */
+/* the offer comes up from the bottom, by the thumb */
+.install {
+  width: 100%;
+  max-width: 26rem;
+  max-height: 100dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  color: var(--ink);
+  background: var(--card);
+  box-shadow: 0 -10px 40px rgb(20 40 30 / 0.3);
+}
+.install::backdrop { background: rgb(16 36 26 / 0.6); }
+.install h2:focus { outline: none; } /* focused only to be read out first */
+.install[open] { animation: install-up 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes install-up { from { transform: translateY(40%); opacity: 0; } }
+
+/* a Home Screen, with the demo's icon landing on it */
+.install-art { display: grid; place-items: end center; height: 168px; overflow: hidden; background: #1d4732; }
+.install-home {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  align-content: start;
+  width: 212px;
+  height: 150px;
+  padding: 16px 18px 0;
+  border-radius: 28px 28px 0 0;
+  background: linear-gradient(170deg, #f7dfe5, var(--green-soft));
+  box-shadow: 0 0 0 2px var(--pink);
+}
+.install-home i { aspect-ratio: 1; border-radius: 10px; background: rgb(255 255 255 / 0.62); }
+.install-home img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgb(20 40 30 / 0.35);
+  animation: install-land 0.7s 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes install-land {
+  from { transform: translateY(-120px) scale(1.7); opacity: 0; }
+  40% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .install[open], .install-home img { animation: none; }
+}
+/* a phone on its side has no room for the picture */
+@media (max-height: 480px) { .install-art { display: none; } }
+
+.install-body { padding: 1.15rem 1.25rem calc(1.35rem + env(safe-area-inset-bottom)); }
+.install h2 { margin: 0 0 0.35rem; font-size: 1.3rem; line-height: 1.25; color: var(--green-deep); text-wrap: balance; }
+.install p { margin: 0; font-size: 0.97rem; line-height: 1.45; color: var(--ink-soft); }
+
+/* the steps, all above the phone's own bar */
+.install-top {
+  width: calc(100% - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+  margin: 0.75rem auto auto;
+  border-radius: 24px;
+}
+.install-top[open] { animation: none; }
+.install-top .install-body { padding: 0.95rem 1.1rem 0.9rem; }
+.install-top h2 { font-size: 1.15rem; }
+.install ol { display: grid; gap: 0.55rem; margin: 0.6rem 0 0; padding: 0; list-style: none; font-size: 0.95rem; }
+.install li { display: grid; grid-template-columns: 26px 1fr; gap: 0 0.7rem; align-items: start; }
+.install li > b {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 0.78rem;
+  color: #fff;
+  background: var(--green);
+}
+.install li > span { padding-top: 0.12rem; line-height: 1.35; }
+.install li strong { color: var(--green-deep); }
+/* the button to look for, ringed in pink at the end of its row */
+.install-pic {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 0.25rem;
+  padding: 5px 9px;
+  border-radius: 12px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  background: #eef1ef;
+}
+.install-bar { flex: 1; height: 28px; border-radius: 999px; background: #fff; }
+.install-key {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-weight: 800;
+  color: var(--green-deep);
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--pink);
+}
+.install-switch { position: relative; width: 42px; height: 25px; border-radius: 999px; background: var(--green); }
+.install-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: #fff;
+}
+.install .install-stuck { margin-top: 0.65rem; padding-top: 0.55rem; border-top: 1px solid var(--green-soft); font-size: 0.86rem; }
+.install-top .btn { margin-top: 0.6rem; }

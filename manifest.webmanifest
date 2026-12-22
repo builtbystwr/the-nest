@@ -1,6 +1,6 @@
 {
-  "name": "The Nest",
-  "short_name": "The Nest",
+  "name": "Nest Demo",
+  "short_name": "Nest Demo",
   "description": "One ledger, two people.",
   "start_url": "./",
   "scope": "./",

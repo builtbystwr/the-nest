@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#29583f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="The Nest" />
+  <meta name="apple-mobile-web-app-title" content="Nest Demo" />
   <title>The Nest</title>
   <!-- what a chat app shows when the link is shared. The addresses are
        written out in full because those apps need them whole; a
@@ -671,6 +671,7 @@
         <br /><button type="button" id="tour-replay" class="link-btn">Show me around</button>
         · <button type="button" id="video-replay" class="link-btn">Watch the video</button>
         · <button type="button" id="demo-reset" class="link-btn">Reset the demo</button>
+        <br /><button type="button" id="install-again" class="link-btn" hidden>Add it to your phone</button>
       </span>
     </footer>
 
@@ -709,6 +710,51 @@
         <button type="button" id="video-close" class="btn btn-ghost">Close</button>
         <button type="button" id="video-try" class="btn btn-primary">Try the demo</button>
       </div>
+    </div>
+  </dialog>
+
+  <!-- demo mode on a phone (js/demo/install.js): the offer to add it to the
+       Home Screen, then how. The how sits at the top of the screen, since
+       the phone's own menu opens over the bottom. The drawings show the
+       button to look for; the words say the same. -->
+  <dialog id="install-offer" class="install" aria-labelledby="install-title">
+    <div class="install-art" aria-hidden="true">
+      <div class="install-home"><i></i><i></i><i></i><i></i><i></i><i><img src="assets/icons/icon-192.png" width="192" height="192" alt="" /></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="install-body">
+      <h2 id="install-title" tabindex="-1" autofocus>Try the demo app on your phone</h2>
+      <p id="install-text">Add it to your Home Screen and it opens full screen, like a real app. No App Store, no sign-up.</p>
+      <button type="button" id="install-how" class="btn btn-primary">Show me how</button>
+      <button type="button" class="btn btn-ghost btn-block install-skip">Continue in the browser</button>
+    </div>
+  </dialog>
+  <dialog id="install-steps" class="install install-top" aria-labelledby="install-steps-title">
+    <div class="install-body">
+      <h2 id="install-steps-title" tabindex="-1" autofocus>Add it to your Home Screen</h2>
+      <!-- one list for Safari and Chrome: both have ••• at the bottom
+           right, then Share -->
+      <ol id="install-iphone" hidden>
+        <li><b>1A</b><span>Tap <strong>•••</strong> at the bottom right of your screen.</span>
+          <div class="install-pic" aria-hidden="true"><span class="install-bar"></span><span class="install-key">•••</span></div></li>
+        <li><b>1B</b><span>Then tap <strong>Share</strong>. No dots? Start here.</span>
+          <div class="install-pic" aria-hidden="true"><span>Share</span><span class="install-key"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12V2.5M6.8 5.4 10 2.3l3.2 3.1M6 8.5H4.5v9h11v-9H14" /></svg></span></div></li>
+        <li><b>2</b><span>Scroll down and tap <strong>Add to Home Screen</strong>.</span>
+          <div class="install-pic" aria-hidden="true"><span>Add to Home Screen</span><span class="install-key"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="2.5" width="15" height="15" rx="4" /><path d="M10 6.5v7M6.5 10h7" /></svg></span></div></li>
+        <li><b>3</b><span>Leave <strong>Open as Web App</strong> on if you see it, then tap <strong>Add</strong>.</span>
+          <div class="install-pic" aria-hidden="true"><span>Open as Web App</span><span class="install-switch"></span></div></li>
+        <li><b>4</b><span>Open <strong>Nest Demo</strong> from your Home Screen.</span></li>
+      </ol>
+      <ol id="install-android" hidden>
+        <li><b>1</b><span>Tap <strong>⋮</strong>, at the top right in Chrome.</span>
+          <div class="install-pic" aria-hidden="true"><span class="install-bar"></span><span class="install-key">⋮</span></div></li>
+        <li><b>2</b><span>Tap <strong>Add to Home screen</strong>. It may say <strong>Install app</strong>.</span>
+          <div class="install-pic" aria-hidden="true"><span>Add to Home screen</span><span class="install-key"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2.5H5.5v15h9V12M14.5 2.5v6.5M11.7 6.3l2.8 2.8 2.8-2.8" /></svg></span></div></li>
+        <li><b>3</b><span>Tap <strong>Install</strong> or <strong>Add</strong>.</span></li>
+        <li><b>4</b><span>Open <strong>Nest Demo</strong> from your Home Screen.</span></li>
+      </ol>
+      <p class="install-stuck">Can't find Add to Home Screen? You may be inside another app, like Telegram or Instagram. <button type="button" id="install-copy" class="link-btn">Copy the link</button> and open it in <span id="install-browsers">Safari or Chrome</span>.</p>
+      <button type="button" id="install-now" class="btn btn-primary" hidden>Add it to my phone</button>
+      <button type="button" class="btn btn-ghost btn-block install-skip">Continue in the browser</button>
     </div>
   </dialog>
 

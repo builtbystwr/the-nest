@@ -175,10 +175,11 @@ export async function startTour() {
     await new Promise((r) => setTimeout(r, 100));
   }
   if (tour.stopped) return;
-  // a visitor who went straight for the video sees it out first
+  // a visitor who went straight for the video, or for the footer's steps
+  // to add the demo to their phone, sees them out first
   do {
     await new Promise((r) => setTimeout(r, 300));
-  } while ($("video-dialog").open);
+  } while (document.querySelector("dialog[open]"));
   if ($("app-view").hidden) {
     active = null;
     return;

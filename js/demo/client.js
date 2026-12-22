@@ -46,21 +46,30 @@ export function resetDemo() {
   writeStore(DATA_KEY, null);
 }
 
-// Whether this browser has had the tour, marking it had from now on: it
-// runs by itself once, on the first way in. A reset keeps the mark; the
-// footer replays the tour any time.
 // The page the visitor opened: in the phone frame on a computer
 // (js/start.js), the one around the app.
 export function openedPage() {
   return globalThis.frameElement?.className === "phone" ? globalThis.parent : globalThis;
 }
 
-const TOURED_KEY = "nest-demo-toured-v1";
-export function demoToured() {
-  const before = Boolean(readStore(TOURED_KEY));
-  writeStore(TOURED_KEY, true);
+// Whether it was opened from its Home Screen icon, as an app of its own.
+// navigator.standalone is the iPhone's own, older way of saying so.
+export function fromHomeScreen() {
+  const page = openedPage();
+  return Boolean(page.matchMedia?.("(display-mode: standalone)").matches || page.navigator?.standalone);
+}
+
+// Whether this browser has had something already, marking it had from now
+// on. A reset keeps the marks; the footer brings both back any time.
+function hadBefore(key) {
+  const before = Boolean(readStore(key));
+  writeStore(key, true);
   return before;
 }
+// the tour runs by itself once, on the first way in
+export const demoToured = () => hadBefore("nest-demo-toured-v1");
+// the Home Screen sheet comes up once, on a phone (install.js)
+export const installOffered = () => hadBefore("nest-demo-install-offered-v1");
 
 // Defaults the database fills in, per table. created_by and the
 // timestamps are added for every table that has them.
@@ -527,6 +536,8 @@ class DemoAuth {
     if (arrived === "navigate") writeStore(SESSION_KEY, null, "sessionStorage");
     const saved = readStore(SESSION_KEY, "sessionStorage");
     this.user = DEMO_USERS.find((u) => u.id === saved?.userId) ?? null;
+    // From its Home Screen icon it opens in the app, as an app does.
+    if (fromHomeScreen()) this.user ??= DEMO_USERS[0];
   }
   uid() {
     return this.user?.id ?? null;
