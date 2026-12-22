@@ -46,18 +46,6 @@
         <button type="submit" id="login-submit" class="btn btn-primary">Sign in</button>
       </form>
     </section>
-    <!-- preload="none": the 4 MB come down only for a visitor who presses play -->
-    <dialog id="video-dialog" class="video-dialog" aria-label="The Nest in 28 seconds">
-      <div class="video-box">
-        <video id="demo-video" src="assets/nest-video.mp4" poster="assets/nest-video-open.png"
-               width="1080" height="1920" preload="none" controls playsinline></video>
-        <p id="video-error" class="form-error" role="alert" hidden>The video didn't load. Check your connection and try again.</p>
-        <div class="video-actions">
-          <button type="button" id="video-close" class="btn btn-ghost">Close</button>
-          <button type="button" id="video-try" class="btn btn-primary">Try the demo</button>
-        </div>
-      </div>
-    </dialog>
   </main>
 
   <main id="app-view" class="view" hidden>
@@ -72,6 +60,8 @@
                 aria-label="Money in and savings this month">$</button>
         <span id="user-name" class="user-pill"></span>
         <button id="sign-out" class="btn btn-ghost">Sign out</button>
+        <!-- demo mode shows this in Sign out's place -->
+        <button type="button" id="video-again" class="btn btn-ghost" aria-label="Watch the video" hidden><svg viewBox="0 0 10 12" width="10" height="12" aria-hidden="true"><path fill="currentColor" d="M0 0l10 6-10 6z" /></svg>Video</button>
       </div>
     </header>
     <div id="tab-money" role="tabpanel" aria-label="Money">
@@ -663,6 +653,7 @@
       <span id="app-version"></span> · <span class="credit">Built by <img src="assets/stwr-co.svg" width="669" height="190" alt="Stwr &amp; Co" /></span>
       <span id="demo-footer" hidden>
         <br /><button type="button" id="tour-replay" class="link-btn">Show me around</button>
+        · <button type="button" id="video-replay" class="link-btn">Watch the video</button>
         · <button type="button" id="demo-reset" class="link-btn">Reset the demo</button>
       </span>
     </footer>
@@ -690,6 +681,20 @@
       </button>
     </nav>
   </main>
+
+  <!-- outside both views: it plays over the front page and over the app.
+       preload="none": the 4 MB come down only for a visitor who presses play -->
+  <dialog id="video-dialog" class="video-dialog" aria-label="The Nest in 28 seconds">
+    <div class="video-box">
+      <video id="demo-video" src="assets/nest-video.mp4" poster="assets/nest-video-open.png"
+             width="1080" height="1920" preload="none" controls playsinline></video>
+      <p id="video-error" class="form-error" role="alert" hidden>The video didn't load. Check your connection and try again.</p>
+      <div class="video-actions">
+        <button type="button" id="video-close" class="btn btn-ghost">Close</button>
+        <button type="button" id="video-try" class="btn btn-primary">Try the demo</button>
+      </div>
+    </div>
+  </dialog>
 
   <!-- version first (classic, sets window.APP_VERSION), then the
        vendored Supabase client: defer keeps both off the parse path and

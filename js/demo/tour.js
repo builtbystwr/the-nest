@@ -175,7 +175,10 @@ export async function startTour() {
     await new Promise((r) => setTimeout(r, 100));
   }
   if (tour.stopped) return;
-  await new Promise((r) => setTimeout(r, 300));
+  // a visitor who went straight for the video sees it out first
+  do {
+    await new Promise((r) => setTimeout(r, 300));
+  } while ($("video-dialog").open);
   if ($("app-view").hidden) {
     active = null;
     return;
@@ -336,7 +339,8 @@ function run(tour) {
   }
 
   function onKey(event) {
-    if (event.key === "Escape") stop();
+    // Escape on the video closes only the video
+    if (event.key === "Escape" && !$("video-dialog").open) stop();
   }
 
   next.addEventListener("click", () => {

@@ -1,8 +1,9 @@
 // Strategy (v1.2 piece 0): CACHE-FIRST for our own files — the shell
 // opens instantly from cache (and offline), while a background fetch
 // refreshes the cache so the NEXT launch is current. The accepted
-// trade-off: an update lands one launch late; the version marker in the
-// footer (js/version.js) is what makes that lag diagnosable instead of
+// trade-off: an update lands one launch late (the demo catches up at
+// once, see the PWA part of main.js); the version marker in the footer
+// (js/version.js) is what makes that lag diagnosable instead of
 // ambiguous. Supabase requests are never cached — data failures must
 // stay visible, never masked by a stale cache (by design: no offline entry).
 importScripts("js/version.js");
@@ -55,12 +56,26 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim()),
+    caches.keys().then(async (keys) => {
+      const old = keys.filter((k) => k !== CACHE);
+      await Promise.all(old.map((k) => caches.delete(k)));
+      await self.clients.claim();
+      if (old.some((k) => /^nest-1\.(32\.\d+|33\.[0-5])$/.test(k))) await reopenDemo();
+    }),
   );
 });
+
+// Demo pages catch up with a new build by themselves since v1.33.6
+// (main.js). The ones before it can't, so they are reopened from here;
+// this can go once no visitor is likely to have one.
+// Demo only: a reload could take an expense being typed with it.
+async function reopenDemo() {
+  const config = await (await caches.open(CACHE)).match("js/config.js");
+  if (!/^export const SUPABASE_URL = ""/m.test((await config?.text()) ?? "")) return;
+  const pages = await self.clients.matchAll({ type: "window" });
+  // not awaited: the reopened page waits for this event to finish first
+  for (const page of pages) page.navigate(page.url).catch(() => {});
+}
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;

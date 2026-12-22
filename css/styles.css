@@ -539,7 +539,8 @@ select:focus {
 .header-jump { min-width: 38px; padding: 0.35rem 0.4rem; }
 .whoami { gap: 0.35rem; }
 .whoami .user-pill { padding: 0.25rem 0.6rem; }
-#sign-out { padding: 0.5rem 0.7rem; white-space: nowrap; }
+#sign-out, #video-again { padding: 0.5rem 0.7rem; white-space: nowrap; }
+#video-again { display: inline-flex; align-items: center; gap: 0.4rem; }
 
 /* ── tab bar (v1.2 ship 1) ── */
 /* room for the fixed bar + iOS home-indicator inset */

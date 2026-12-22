@@ -252,6 +252,9 @@ if (DEMO) {
   loginForm.hidden = true;
   document.getElementById("demo-login").hidden = false;
   document.getElementById("demo-footer").hidden = false;
+  // signing out means nothing here: its place goes to the video
+  document.getElementById("sign-out").hidden = true;
+  document.getElementById("video-again").hidden = false;
   // The tour runs by itself on a visitor's first way in, and from the
   // footer any time after. It loads only then, and waits for the app.
   const tour = () => import("./demo/tour.js").then((m) => m.startTour());
@@ -260,17 +263,24 @@ if (DEMO) {
     if (!demoToured()) tour();
   };
   document.getElementById("demo-start").addEventListener("click", start);
-  // The video plays over the front page. Its opening press is the tap a
-  // phone needs before it allows sound.
+  // The video plays over the front page, and over the app from the top bar
+  // or the footer. Its opening press is the tap a phone needs before it
+  // allows sound.
   const film = document.getElementById("demo-video");
   const filmDialog = document.getElementById("video-dialog");
   const filmError = document.getElementById("video-error");
-  document.getElementById("video-open").addEventListener("click", () => {
+  const filmTry = document.getElementById("video-try");
+  const watch = () => {
     if (film.error) film.load(); // it failed last time: ask again
     filmError.hidden = true;
+    filmTry.hidden = !appView.hidden; // already in the demo
+    film.currentTime = 0; // closed partway last time: from the top
     filmDialog.showModal();
     film.play().catch(() => {}); // refused: its own play button is there
-  });
+  };
+  for (const id of ["video-open", "video-again", "video-replay"]) {
+    document.getElementById(id).addEventListener("click", watch);
+  }
   film.addEventListener("error", () => { filmError.hidden = false; });
   filmDialog.addEventListener("close", () => film.pause());
   // A tap beside the video closes it. The press has to start there too, or
@@ -281,7 +291,7 @@ if (DEMO) {
     if (event.target === filmDialog && pressedOn === filmDialog) filmDialog.close();
   });
   document.getElementById("video-close").addEventListener("click", () => filmDialog.close());
-  document.getElementById("video-try").addEventListener("click", () => {
+  filmTry.addEventListener("click", () => {
     filmDialog.close();
     start();
   });
@@ -2138,6 +2148,15 @@ function showTodoStatus(message) {
 document.getElementById("app-version").textContent = `v${self.APP_VERSION}`;
 
 if ("serviceWorker" in navigator) {
+  // An update lands one launch late (sw.js). That is wrong for the demo,
+  // whose link may be opened once or twice, ever: there the page reloads
+  // as the new build takes over, unless the visitor has already started
+  // (or the browser can't say).
+  if (DEMO && navigator.serviceWorker.controller) {
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (navigator.userActivation?.hasBeenActive === false) location.reload();
+    });
+  }
   navigator.serviceWorker
     .register("sw.js")
     .catch((error) => console.warn("Service worker registration failed:", error));

@@ -26,17 +26,17 @@ export const DEMO_USERS = PEOPLE.map((name, i) => ({
 
 // Storage can throw (private windows, blocked site data): the demo then
 // still runs, it just forgets on reload.
-function readStore(key) {
+function readStore(key, area = "localStorage") {
   try {
-    return JSON.parse(localStorage.getItem(key));
+    return JSON.parse(globalThis[area].getItem(key));
   } catch {
     return null;
   }
 }
-function writeStore(key, value) {
+function writeStore(key, value, area = "localStorage") {
   try {
-    if (value == null) localStorage.removeItem(key);
-    else localStorage.setItem(key, JSON.stringify(value));
+    if (value == null) globalThis[area].removeItem(key);
+    else globalThis[area].setItem(key, JSON.stringify(value));
   } catch {
     // memory only
   }
@@ -510,7 +510,13 @@ const RPC = {
 class DemoAuth {
   constructor() {
     this.listeners = new Set();
-    const saved = readStore(SESSION_KEY);
+    // Every visit opens on the front page, where the video is. Only a
+    // refresh, or the phone bringing back a tab it had dropped, carries
+    // on inside the app: so the sign-in lives with the tab, and opening
+    // the link again in that tab forgets it.
+    const arrived = globalThis.performance?.getEntriesByType?.("navigation")[0]?.type;
+    if (arrived === "navigate") writeStore(SESSION_KEY, null, "sessionStorage");
+    const saved = readStore(SESSION_KEY, "sessionStorage");
     this.user = DEMO_USERS.find((u) => u.id === saved?.userId) ?? null;
   }
   uid() {
@@ -537,13 +543,13 @@ class DemoAuth {
   // Any password works; an unknown email signs in as the first person.
   async signInWithPassword({ email }) {
     this.user = DEMO_USERS.find((u) => u.email === email?.toLowerCase()) ?? DEMO_USERS[0];
-    writeStore(SESSION_KEY, { userId: this.user.id });
+    writeStore(SESSION_KEY, { userId: this.user.id }, "sessionStorage");
     this.emit("SIGNED_IN");
     return { data: { session: this.session(), user: this.user }, error: null };
   }
   async signOut() {
     this.user = null;
-    writeStore(SESSION_KEY, null);
+    writeStore(SESSION_KEY, null, "sessionStorage");
     this.emit("SIGNED_OUT");
     return { error: null };
   }
