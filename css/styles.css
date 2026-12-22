@@ -843,6 +843,11 @@ select:focus {
   border: 0;
   background: none;
 }
+/* opening it focuses the video, and iPhones ring that in blue */
+.video-dialog, .video-dialog video { outline: none; }
+@media (pointer: fine) {
+  .video-dialog video:focus-visible { outline: 3px solid var(--pink); }
+}
 .video-dialog::backdrop { background: rgb(16 36 26 / 0.88); }
 .video-dialog video {
   display: block;
@@ -858,6 +863,25 @@ select:focus {
 .video-box .form-error { position: absolute; top: 1rem; left: 1rem; right: 1rem; margin: 0; }
 .video-actions { display: flex; gap: 0.6rem; margin-top: 0.75rem; }
 .video-actions .btn { margin: 0; white-space: nowrap; }
+
+/* the demo on a computer: the app in a phone-sized frame (js/start.js),
+   drawn like the phone in the video */
+.has-phone body {
+  display: grid;
+  place-items: center;
+  background: #1d4732;
+}
+.phone {
+  width: 390px;
+  height: min(844px, 100dvh - 4.5rem);
+  border: 0;
+  border-radius: 34px;
+  outline: 2px solid var(--pink);
+  outline-offset: 14px;
+}
+/* a phone shows no scrollbar */
+.in-phone, .in-phone * { scrollbar-width: none; }
+.in-phone::-webkit-scrollbar, .in-phone ::-webkit-scrollbar { display: none; }
 
 @media (min-width: 700px) {
   .view { padding: 2rem; }

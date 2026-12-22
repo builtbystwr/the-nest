@@ -49,6 +49,12 @@ export function resetDemo() {
 // Whether this browser has had the tour, marking it had from now on: it
 // runs by itself once, on the first way in. A reset keeps the mark; the
 // footer replays the tour any time.
+// The page the visitor opened: in the phone frame on a computer
+// (js/start.js), the one around the app.
+export function openedPage() {
+  return globalThis.frameElement?.className === "phone" ? globalThis.parent : globalThis;
+}
+
 const TOURED_KEY = "nest-demo-toured-v1";
 export function demoToured() {
   const before = Boolean(readStore(TOURED_KEY));
@@ -514,7 +520,10 @@ class DemoAuth {
     // refresh, or the phone bringing back a tab it had dropped, carries
     // on inside the app: so the sign-in lives with the tab, and opening
     // the link again in that tab forgets it.
-    const arrived = globalThis.performance?.getEntriesByType?.("navigation")[0]?.type;
+    // A refresh opens the phone frame anew, so ask the page around it too.
+    const how = (page) => page.performance?.getEntriesByType?.("navigation")[0]?.type;
+    let arrived = how(globalThis);
+    if (arrived === "navigate") arrived = how(openedPage());
     if (arrived === "navigate") writeStore(SESSION_KEY, null, "sessionStorage");
     const saved = readStore(SESSION_KEY, "sessionStorage");
     this.user = DEMO_USERS.find((u) => u.id === saved?.userId) ?? null;

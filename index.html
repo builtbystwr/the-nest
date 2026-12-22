@@ -19,6 +19,9 @@
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="assets/icons/icon-192.png" />
   <link rel="stylesheet" href="css/styles.css" />
+  <!-- fetched alongside js/start.js, which decides whether to run it -->
+  <link rel="modulepreload" href="js/config.js" />
+  <link rel="modulepreload" href="js/main.js" />
 </head>
 <body>
   <main id="login-view" class="view view-centered" hidden>
@@ -701,6 +704,6 @@
        guarantees they run before the (implicitly deferred) module -->
   <script defer src="js/version.js"></script>
   <script defer src="js/vendor/supabase-js-2.111.0.js"></script>
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/start.js"></script>
 </body>
 </html>

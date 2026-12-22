@@ -12,6 +12,7 @@ const SHELL = [
   "./",
   "index.html",
   "css/styles.css",
+  "js/start.js",
   "js/main.js",
   "js/data.js",
   "js/supabase.js",

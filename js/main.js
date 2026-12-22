@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 import { DEMO, PEOPLE } from "./config.js";
-import { DEMO_USERS, demoToured, resetDemo } from "./demo/client.js";
+import { DEMO_USERS, demoToured, openedPage, resetDemo } from "./demo/client.js";
 import { displayNameFor } from "./identity.js";
 import { summarize, categoryLabel, monthKey } from "./dashboard-math.js";
 import { ledgerView, dayTotal, recentDayTotals, capGroups, listedTotal } from "./ledger-view.js";
@@ -2154,7 +2154,7 @@ if ("serviceWorker" in navigator) {
   // (or the browser can't say).
   if (DEMO && navigator.serviceWorker.controller) {
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (navigator.userActivation?.hasBeenActive === false) location.reload();
+      if (navigator.userActivation?.hasBeenActive === false) openedPage().location.reload();
     });
   }
   navigator.serviceWorker
