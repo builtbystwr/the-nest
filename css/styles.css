@@ -766,13 +766,25 @@ select:focus {
   text-align: center;
   font-size: 0.75rem;
   line-height: 1.9;
-  color: var(--ink-soft);
-  opacity: 0.7;
+  /* faded by colour, not opacity, so the logo keeps its own colours */
+  color: rgb(92 107 98 / 0.7);
 }
-.app-footer a, .link-btn { color: var(--green-deep); }
+.app-footer a, .app-footer .link-btn { color: rgb(41 88 63 / 0.7); }
+/* both credits sit on the video's green, so the logo matches its end card */
+.credit, .demo-credit { color: #f4efe4; background: #1d4732; }
+.credit img, .demo-credit img { width: auto; vertical-align: middle; }
+.credit {
+  display: inline-block;
+  margin: 0 0 0.35rem 0.3rem;
+  padding: 0.1rem 0.8rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.credit img { height: 1.6rem; margin-left: 0.25rem; }
 .link-btn {
   border: 0;
   padding: 0;
+  color: var(--green-deep);
   background: none;
   font: inherit;
   text-decoration: underline;
@@ -782,18 +794,75 @@ select:focus {
 /* demo mode's sign-in: one button, no password */
 .demo-login { display: grid; gap: 0.75rem; }
 .demo-note { margin: 0; color: var(--ink-soft); font-size: 0.95rem; line-height: 1.45; }
+/* a band across the foot of the card: the margins undo the card's padding */
 .demo-credit {
-  margin: 0.25rem 0 0;
+  margin: 0.5rem -1.1rem -1.2rem;
+  padding: 0.8rem 0;
+  border-radius: 0 0 var(--radius) var(--radius);
   text-align: center;
   font-size: 0.75rem;
-  letter-spacing: 0.04em;
-  color: var(--ink-soft);
 }
+.demo-credit img { height: 2.15rem; margin-left: 0.4rem; }
+
+/* the video: a wide crop of its opening question on the page, the whole
+   upright film over it */
+.video-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: #1d4732;
+  cursor: pointer;
+}
+.video-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.video-tile:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+.video-play {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--green-deep);
+  background: var(--pink-soft);
+}
+.video-dialog {
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.video-dialog::backdrop { background: rgb(16 36 26 / 0.88); }
+.video-dialog video {
+  display: block;
+  margin: 0 auto;
+  /* as tall as fits above the buttons, and never wider than the screen */
+  height: min(100dvh - 6.5rem, (100vw - 2rem) * 16 / 9, 50rem);
+  width: auto;
+  aspect-ratio: 9 / 16;
+  border-radius: 16px;
+  background: #1d4732;
+}
+.video-box { position: relative; }
+.video-box .form-error { position: absolute; top: 1rem; left: 1rem; right: 1rem; margin: 0; }
+.video-actions { display: flex; gap: 0.6rem; margin-top: 0.75rem; }
+.video-actions .btn { margin: 0; white-space: nowrap; }
 
 @media (min-width: 700px) {
   .view { padding: 2rem; }
   #app-view { max-width: 40rem; margin: 0 auto; }
   .card { padding: 1.5rem; }
+  .demo-credit { margin: 0.5rem -1.5rem -1.5rem; }
 }
 
 /* ── v1.13.0: per-category month-on-month + ledger cap ── */

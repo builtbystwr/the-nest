@@ -37,6 +37,8 @@ const SHELL = [
   "manifest.webmanifest",
   "assets/icons/icon-192.png",
   "assets/icons/icon-512.png",
+  "assets/stwr-co.svg",
+  "assets/nest-video-open.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -65,6 +67,9 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.hostname.endsWith("supabase.co")) return;
   if (url.origin !== self.location.origin) return;
+  // the video is the browser's to fetch, in pieces: from here it would
+  // come down whole, 4 MB into the cache, and Safari needs the pieces
+  if (url.pathname.endsWith(".mp4")) return;
 
   const refresh = caches.open(CACHE).then((cache) =>
     // no-cache: revalidate with the server (etag makes this cheap) so

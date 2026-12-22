@@ -255,9 +255,35 @@ if (DEMO) {
   // The tour runs by itself on a visitor's first way in, and from the
   // footer any time after. It loads only then, and waits for the app.
   const tour = () => import("./demo/tour.js").then((m) => m.startTour());
-  document.getElementById("demo-start").addEventListener("click", () => {
+  const start = () => {
     supabase.auth.signInWithPassword({ email: DEMO_USERS[0].email, password: "demo" });
     if (!demoToured()) tour();
+  };
+  document.getElementById("demo-start").addEventListener("click", start);
+  // The video plays over the front page. Its opening press is the tap a
+  // phone needs before it allows sound.
+  const film = document.getElementById("demo-video");
+  const filmDialog = document.getElementById("video-dialog");
+  const filmError = document.getElementById("video-error");
+  document.getElementById("video-open").addEventListener("click", () => {
+    if (film.error) film.load(); // it failed last time: ask again
+    filmError.hidden = true;
+    filmDialog.showModal();
+    film.play().catch(() => {}); // refused: its own play button is there
+  });
+  film.addEventListener("error", () => { filmError.hidden = false; });
+  filmDialog.addEventListener("close", () => film.pause());
+  // A tap beside the video closes it. The press has to start there too, or
+  // dragging along the video and letting go outside it would count.
+  let pressedOn = null;
+  filmDialog.addEventListener("pointerdown", (event) => { pressedOn = event.target; });
+  filmDialog.addEventListener("click", (event) => {
+    if (event.target === filmDialog && pressedOn === filmDialog) filmDialog.close();
+  });
+  document.getElementById("video-close").addEventListener("click", () => filmDialog.close());
+  document.getElementById("video-try").addEventListener("click", () => {
+    filmDialog.close();
+    start();
   });
   document.getElementById("tour-replay").addEventListener("click", tour);
   document.getElementById("demo-reset").addEventListener("click", () => {

@@ -28,9 +28,14 @@
       <!-- demo mode only (js/config.js names no project): no password,
            sample data kept on this phone -->
       <div id="demo-login" class="demo-login" hidden>
+        <!-- the video opens over the page; its first line is the picture -->
+        <button type="button" id="video-open" class="video-tile">
+          <img src="assets/nest-video-open.png" width="1080" height="1920" alt="How much did we actually spend last month?" />
+          <span class="video-play"><svg viewBox="0 0 10 12" width="10" height="12" aria-hidden="true"><path fill="currentColor" d="M0 0l10 6-10 6z" /></svg>Watch, 28 sec</span>
+        </button>
         <p class="demo-note">A working demo with a made-up couple's money. Anything you change stays on this phone.</p>
         <button type="button" id="demo-start" class="btn btn-primary">Try the demo</button>
-        <p class="demo-credit">Built by Stwr &amp; Co</p>
+        <p class="demo-credit">Built by <img src="assets/stwr-co.svg" width="669" height="190" alt="Stwr &amp; Co" /></p>
       </div>
       <form id="login-form" novalidate>
         <label for="login-email">Email</label>
@@ -41,6 +46,18 @@
         <button type="submit" id="login-submit" class="btn btn-primary">Sign in</button>
       </form>
     </section>
+    <!-- preload="none": the 4 MB come down only for a visitor who presses play -->
+    <dialog id="video-dialog" class="video-dialog" aria-label="The Nest in 28 seconds">
+      <div class="video-box">
+        <video id="demo-video" src="assets/nest-video.mp4" poster="assets/nest-video-open.png"
+               width="1080" height="1920" preload="none" controls playsinline></video>
+        <p id="video-error" class="form-error" role="alert" hidden>The video didn't load. Check your connection and try again.</p>
+        <div class="video-actions">
+          <button type="button" id="video-close" class="btn btn-ghost">Close</button>
+          <button type="button" id="video-try" class="btn btn-primary">Try the demo</button>
+        </div>
+      </div>
+    </dialog>
   </main>
 
   <main id="app-view" class="view" hidden>
@@ -643,7 +660,7 @@
     </div>
 
     <footer class="app-footer">
-      <span id="app-version"></span> · <span class="credit">Built by Stwr &amp; Co</span>
+      <span id="app-version"></span> · <span class="credit">Built by <img src="assets/stwr-co.svg" width="669" height="190" alt="Stwr &amp; Co" /></span>
       <span id="demo-footer" hidden>
         <br /><button type="button" id="tour-replay" class="link-btn">Show me around</button>
         · <button type="button" id="demo-reset" class="link-btn">Reset the demo</button>
