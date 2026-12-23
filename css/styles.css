@@ -864,26 +864,52 @@ select:focus {
 .video-actions { display: flex; gap: 0.6rem; margin-top: 0.75rem; }
 .video-actions .btn { margin: 0; white-space: nowrap; }
 
-/* the demo on a computer: the app in a phone-sized frame (js/start.js),
-   drawn like the phone in the video */
+/* the demo on a computer: the app in a drawn iPhone (js/start.js,
+   assets/phone.svg), the one in the video. Laid out at its full size,
+   then scaled to the window's height by --fit, which start.js sets:
+   Safari gets the sum wrong in CSS (tan(atan2()) of two lengths). */
 .has-phone body {
-  display: grid;
-  place-items: center;
+  overflow: hidden;
   background: #1d4732;
 }
-.phone {
-  width: 390px;
-  height: min(844px, 100dvh - 4.5rem);
-  border: 0;
-  border-radius: 34px;
-  outline: 2px solid var(--pink);
-  outline-offset: 14px;
+.device {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 436px;
+  height: 832px;
+  transform: translate(-50%, -50%) scale(var(--fit));
 }
+/* its shadow, apart from the app: a filter on both would redraw with it */
+.device::before {
+  content: "";
+  position: absolute;
+  inset: 2px 3px;
+  border-radius: 74px;
+  box-shadow: 0 24px 60px rgb(8 24 16 / 0.45);
+}
+.device > img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* the screen, tucked 2px under the drawn edge so no gap can show */
+.glass {
+  position: absolute;
+  top: 13px;
+  left: 15px;
+  width: 406px;
+  height: 806px;
+  border-radius: 62px;
+  overflow: hidden;
+  background: var(--pink-soft);
+}
+.status { height: 60px; margin-bottom: -2px; } /* 58 showing; under the app's edge, so no seam */
+.phone { display: block; width: 402px; height: 746px; margin-left: 2px; border: 0; }
+/* the drawn home bar and round corners need room below the tabs */
+.in-phone .tab-bar { padding-bottom: 30px; }
+.in-phone #app-view { padding-bottom: calc(64px + 30px + 1rem); }
 /* beside it, the code that opens the demo on the visitor's own phone */
 .scan {
   position: fixed;
   top: 50%;
-  left: calc(50% + 195px + 62px); /* half the phone, then a gap */
+  left: calc(50% + 218px * var(--fit) + 56px); /* half the phone, then a gap */
   width: 188px;
   transform: translateY(-50%);
   color: #f4efe4;
@@ -898,7 +924,7 @@ select:focus {
 }
 .scan h2 { margin: 18px 0 4px; font-size: 1.15rem; line-height: 1.3; text-wrap: balance; }
 .scan p { margin: 0; font-size: 0.88rem; color: #b9cdc1; text-wrap: balance; }
-@media (max-width: 919px) { .scan { display: none; } }
+@media (max-width: 939px) { .scan { display: none; } }
 /* a phone shows no scrollbar */
 .in-phone, .in-phone * { scrollbar-width: none; }
 .in-phone::-webkit-scrollbar, .in-phone ::-webkit-scrollbar { display: none; }

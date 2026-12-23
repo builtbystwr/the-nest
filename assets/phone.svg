@@ -1,0 +1,39 @@
+<!--
+Drawn after Magic UI's iPhone, https://magicui.design/docs/components/iphone
+
+MIT License
+
+Copyright (c) Magic UI
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 436 832" fill="none">
+<defs><linearGradient id="rim" x2="0" y2="1"><stop offset="0" stop-color="#c9c5bd"/><stop offset="0.02" stop-color="#8b8780"/><stop offset="0.055" stop-color="#efece6"/><stop offset="0.15" stop-color="#a8a49c"/><stop offset="0.5" stop-color="#8f8b83"/><stop offset="0.88" stop-color="#aeaaa2"/><stop offset="0.95" stop-color="#e6e3dc"/><stop offset="0.985" stop-color="#7d7972"/><stop offset="1" stop-color="#b9b5ad"/></linearGradient>
+<linearGradient id="key"><stop offset="0" stop-color="#d6d2ca"/><stop offset="0.4" stop-color="#a5a199"/><stop offset="1" stop-color="#66635d"/></linearGradient></defs>
+<g fill="url(#key)" stroke="#6d6a64" stroke-width=".6"><rect x=".5" y="164" width="5" height="33" rx="1.5"/><rect x=".5" y="231" width="5" height="64" rx="1.5"/><rect x=".5" y="312" width="5" height="64" rx="1.5"/><rect x="430.5" y="262" width="5" height="104" rx="1.5" transform="rotate(180 433 314)"/></g>
+<path d="M118.681 1.5H317.319C350.774 1.5 367.502 1.5 385.506 7.192C405.167 14.352 420.648 29.833 427.808 49.494C433.5 67.498 433.5 84.226 433.5 117.681V714.319C433.5 747.774 433.5 764.502 427.808 782.506C420.648 802.167 405.167 817.648 385.506 824.808C367.502 830.5 350.774 830.5 317.319 830.5H118.681C85.226 830.5 68.498 830.5 50.494 824.808C30.833 817.648 15.352 802.167 8.192 782.506C2.5 764.502 2.5 747.774 2.5 714.319V117.681C2.5 84.226 2.5 67.498 8.192 49.494C15.352 29.833 30.833 14.352 50.494 7.192C68.498 1.5 85.226 1.5 118.681 1.5ZM114.187 10H321.813C351.526 10 366.383 10 382.374 15.056C399.836 21.414 413.586 35.164 419.944 52.626C425 68.617 425 83.474 425 113.187V718.813C425 748.526 425 763.383 419.944 779.374C413.586 796.836 399.836 810.586 382.374 816.944C366.383 822 351.526 822 321.813 822H114.187C84.474 822 69.617 822 53.626 816.944C36.164 810.586 22.414 796.836 16.056 779.374C11 763.383 11 748.526 11 718.813V113.187C11 83.474 11 68.617 16.056 52.626C22.414 35.164 36.164 21.414 53.626 15.056C69.617 10 84.474 10 114.187 10Z" fill="url(#rim)" fill-rule="evenodd" stroke="#77736c" stroke-width=".8"/>
+<path d="M2.5 92h6M427.5 92h6M2.5 740h6M427.5 740h6" stroke="#6b6861" stroke-width="4" stroke-opacity=".7"/>
+<path d="M116.302 6H319.698C351.172 6 366.909 6 383.848 11.355C402.345 18.091 416.909 32.655 423.645 51.152C429 68.091 429 83.828 429 115.302V716.698C429 748.172 429 763.909 423.645 780.848C416.909 799.345 402.345 813.909 383.848 820.645C366.909 826 351.172 826 319.698 826H116.302C84.828 826 69.091 826 52.152 820.645C33.655 813.909 19.091 799.345 12.355 780.848C7 763.909 7 748.172 7 716.698V115.302C7 83.828 7 68.091 12.355 51.152C19.091 32.655 33.655 18.091 52.152 11.355C69.091 6 84.828 6 116.302 6ZM111.779 15H324.221C351.513 15 365.159 15 379.847 19.644C395.886 25.484 408.516 38.114 414.356 54.153C419 68.841 419 82.487 419 109.779V722.221C419 749.513 419 763.159 414.356 777.847C408.516 793.886 395.886 806.516 379.847 812.356C365.159 817 351.513 817 324.221 817H111.779C84.487 817 70.841 817 56.153 812.356C40.114 806.516 27.484 793.886 21.644 777.847C17 763.159 17 749.513 17 722.221V109.779C17 82.487 17 68.841 21.644 54.153C27.484 38.114 40.114 25.484 56.153 19.644C70.841 15 84.487 15 111.779 15Z" fill="#050506" fill-rule="evenodd"/>
+<path d="M116.302 6H319.698C351.172 6 366.909 6 383.848 11.355C402.345 18.091 416.909 32.655 423.645 51.152C429 68.091 429 83.828 429 115.302V716.698C429 748.172 429 763.909 423.645 780.848C416.909 799.345 402.345 813.909 383.848 820.645C366.909 826 351.172 826 319.698 826H116.302C84.828 826 69.091 826 52.152 820.645C33.655 813.909 19.091 799.345 12.355 780.848C7 763.909 7 748.172 7 716.698V115.302C7 83.828 7 68.091 12.355 51.152C19.091 32.655 33.655 18.091 52.152 11.355C69.091 6 84.828 6 116.302 6Z" stroke="#2c2b29" stroke-width="1.5"/><rect x="189" y="8" width="58" height="2" rx="1" fill="#1c1c1e"/>
+<rect x="155" y="29" width="126" height="37" rx="18.5" fill="#000"/><circle cx="262" cy="47.5" r="7" fill="#0b0c13"/><circle cx="262" cy="47.5" r="4" fill="#121a2e"/><circle cx="260.6" cy="46" r="1.4" fill="#41517c"/>
+<g fill="#24332b"><text x="86" y="54" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif" font-size="17" font-weight="600">9:41</text>
+<rect x="318" y="48" width="3.2" height="5" rx="1"/><rect x="323" y="45.5" width="3.2" height="7.5" rx="1"/><rect x="328" y="43" width="3.2" height="10" rx="1"/><rect x="333" y="40.5" width="3.2" height="12.5" rx="1"/>
+<path d="M350.5 53l-3-3.4a4.6 4.6 0 0 1 6 0z"/><rect x="367" y="43" width="18" height="8" rx="2"/><rect x="388.6" y="45" width="1.6" height="4.4" rx=".8" opacity=".5"/></g>
+<g stroke="#24332b" stroke-width="2" stroke-linecap="round"><path d="M345 47.2a8 8 0 0 1 11 0M342.4 44.2a11.8 11.8 0 0 1 16.2 0"/></g><rect x="365" y="41" width="22" height="12" rx="3.6" stroke="#24332b" stroke-opacity=".5"/>
+<rect x="149" y="804" width="138" height="5" rx="2.5" fill="#24332b"/></svg>

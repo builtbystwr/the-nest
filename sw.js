@@ -40,6 +40,7 @@ const SHELL = [
   "manifest.webmanifest",
   "assets/icons/icon-192.png",
   "assets/icons/icon-512.png",
+  "assets/phone.svg",
   "assets/qr.svg",
   "assets/stwr-co.svg",
   "assets/nest-video-open.png",
