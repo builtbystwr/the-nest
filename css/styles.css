@@ -44,6 +44,8 @@ body {
 
 .brand { margin: 0; font-size: 2rem; color: var(--green-deep); }
 .brand-small { font-size: 1.25rem; }
+/* beside the four header buttons, the smaller title stays on one line */
+@media (max-width: 389px) { .brand-small { font-size: 1.05rem; } }
 .tagline { margin: 0.25rem 0 1.25rem; color: var(--ink-soft); }
 
 label {
@@ -499,7 +501,12 @@ select:focus {
 
 .entry-amount { font-weight: 700; color: var(--green-deep); }
 
-.entry-actions { display: flex; gap: 0.75rem; }
+/* each takes a 44px-tall tap: the margins give the extra back, so the
+   words sit where they would without it */
+.entry-actions { display: flex; }
+.entry-actions .btn-link { min-height: 44px; margin: -10px 0; padding: 0 6px; }
+.entry-actions .btn-link:first-child { margin-left: -12px; padding-left: 12px; }
+.entry-actions .btn-link:last-child { margin-right: -6px; }
 
 .btn-link {
   padding: 0.25rem 0;
@@ -533,14 +540,24 @@ select:focus {
 
 /* ── header jump buttons (📋 to the Ledger since v1.28, 🧮 to the month
    since v1.29) ── */
-/* v1.29: three icons, the name and Sign out share one row. At 44px each,
-   Sign out broke onto two lines (it already did at 375px and 393px in
-   v1.28). 38px wide, still 36px tall, keeps it on one line at 375px. */
-.header-jump { min-width: 38px; padding: 0.35rem 0.4rem; }
+/* A small word under each: the icons alone didn't say what they open.
+   44px square, so three of them, the name and Video (or Sign out) share
+   one row with the title. */
+.header-jump {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1px;
+  width: 44px;
+  padding: 0;
+  font-size: 0.6875rem;
+  line-height: 1.15;
+  border-radius: 12px;
+}
+#sign-out { padding: 0 5px; } /* two words, so two lines */
+.jump-icon { display: grid; place-items: center; height: 18px; font-size: 1rem; line-height: 1; }
 .whoami { gap: 0.35rem; }
 .whoami .user-pill { padding: 0.25rem 0.6rem; }
-#sign-out, #video-again { padding: 0.5rem 0.7rem; white-space: nowrap; }
-#video-again { display: inline-flex; align-items: center; gap: 0.4rem; }
 
 /* ── tab bar (v1.2 ship 1) ── */
 /* room for the fixed bar + iOS home-indicator inset */
@@ -583,7 +600,7 @@ select:focus {
 
 /* ── to-dos (v1.2 ship 1) ── */
 .todo-list { margin-top: 1rem; }
-/* three flex children (check · text · delete): the text takes the slack */
+/* three flex children (check · text · actions): the text takes the slack */
 .todo-list li .entry-main { flex: 1; }
 
 .todo-check {
@@ -714,7 +731,7 @@ select:focus {
   padding: 6px 3px 4px;
   min-width: 0;
   font-family: inherit;
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   font-weight: 500;
   color: var(--ink-soft);
   background: #fff;
@@ -731,11 +748,23 @@ select:focus {
 }
 .card-pick .mini-card-img,
 .card-pick .mini-card { width: 100%; max-width: 64px; height: 40px; object-fit: contain; }
+/* the narrowest phones: the tiles' side room goes to the names */
+@media (max-width: 359px) {
+  .card-picker { gap: 0.25rem; }
+  .card-pick { padding-left: 0; padding-right: 0; }
+  .card-pick[aria-selected="true"] { font-weight: 600; }
+}
+/* two lines, held open for a one-line name so the bars line up */
 .card-pick-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  align-content: center;
   max-width: 100%;
+  min-height: 2.3em;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.15;
 }
 
 .card-color-input {
@@ -1037,8 +1066,12 @@ select:focus {
 .due-sub { margin-top: 0.1rem; }
 
 .due-links { font-size: 0.76rem; font-weight: 600; color: var(--ink-soft); }
+/* a 44px-tall tap in a 20px line, given back by the margins, as in
+   .entry-actions */
 .due-link {
-  padding: 0.15rem 0;
+  min-height: 44px;
+  margin: -12px -4px;
+  padding: 0 4px;
   font: inherit;
   color: var(--green);
   background: none;
@@ -1642,14 +1675,8 @@ button.inflow-row { cursor: pointer; }
 
 /* ── v1.25: the $ shortcut ── */
 /* filled green so it stands out from the pale 📋 and the pills */
-.money-jump {
-  min-width: 38px; /* v1.29: was 44px, see the header jump buttons */
-  padding: 0.35rem 0.4rem;
-  font-weight: 800;
-  font-size: 1.1rem;
-  color: #fff;
-  background: var(--green);
-}
+.money-jump { color: #fff; background: var(--green); }
+.money-jump .jump-icon { font-size: 1.1rem; font-weight: 800; }
 .money-jump:active { background: var(--green-deep); }
 
 .sheet-head {

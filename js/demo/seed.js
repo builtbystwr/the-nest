@@ -31,7 +31,7 @@ const CATEGORIES = [
 
 const CARDS = [
   { name: "PayNow / transfer" },
-  { name: "Everyday Cashback", short_label: "Cashback", color: "#2f6f8f", cap: 600,
+  { name: "Everyday Cashback", short_label: "Cashback", color: "#2f6f8f", cap: 1500,
     earn_types: ["groceries", "transport"], note: "Bonus cashback on groceries and transport, up to the cap each month." },
   { name: "Travel Miles Visa", short_label: "Miles", color: "#6b3a5b", cap: 1000,
     earn_types: ["dining", "online", "travel"], note: "Bonus miles on dining and online, up to the cap each month." },

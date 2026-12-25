@@ -9,6 +9,9 @@
 // column's width, and everything is placed again on scroll and resize.
 // The styles live in css/styles.css: the page's CSP blocks injected ones.
 
+import { fetchCards, fetchExpenses } from "../data.js";
+import { cardSummary, cardsForTag } from "../cards-math.js";
+
 const GAP = 14; // between the spotlight and the bubble
 const PAD = 6; // spotlight beyond its target
 const EDGE = 8; // nearest the bubble comes to the screen's edges
@@ -57,6 +60,18 @@ const pileTickable = () =>
 
 const COFFEE = { amount: "5.80", note: "Coffee" };
 
+// The card for the coffee: of the ones that earn on dining, the one with
+// the most of this month's cap left, as the Cards section would answer.
+// Pure, Node-tested.
+export function coffeeCard(expenses, cards, today) {
+  return cardsForTag(cardSummary(expenses, cards, today), "dining").best;
+}
+
+function pickCard(form, value) {
+  form.card_id.value = value;
+  form.card_id.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
 const STEPS = [
   {
     // 1: the bank's alerts. Most card spending arrives here, typed.
@@ -84,13 +99,13 @@ const STEPS = [
   },
   {
     // 2: typing one, for cash and anything without an alert
-    title: "Paid in cash? Typing takes seconds",
+    title: "No alert? Typing takes seconds",
     enter(state) {
       if (!$("exp-cancel").hidden) $("exp-cancel").click(); // leave an edit or review first
       const form = $("expense-form");
       const eating = [...form.category_id.options].find((o) => o.textContent.includes("Eating out"));
       // whatever the visitor had typed, put back if they skip
-      state.before = { amount: form.amount.value, category: form.category_id.value, note: form.note.value, date: form.date.value };
+      state.before = { amount: form.amount.value, category: form.category_id.value, note: form.note.value, date: form.date.value, card: form.card_id.value };
       const now = new Date();
       form.date.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
       form.amount.value = COFFEE.amount;
@@ -102,23 +117,30 @@ const STEPS = [
       form.note.value = COFFEE.note;
       form.note.dispatchEvent(new Event("input", { bubbles: true }));
       state.typed = true;
+      // read afresh: the alert just approved took some of a card's cap
+      Promise.all([fetchExpenses(), fetchCards()]).then(([expenses, cards]) => {
+        const best = coffeeCard(expenses, cards, now);
+        if (best && !state.left) pickCard(form, String(best.id));
+      }).catch(() => {}); // the usual card stays picked
     },
     // the amount to Save: the rest of the card is the title and messages
     target: () => [document.querySelector("label[for=exp-amount]"), $("exp-submit")],
     cover: () => $("card-picker"),
-    body: () => "We've typed a $5.80 coffee. Check who paid, then Save. Sums work too: 12.5+8 saves as 20.50.",
+    body: () => "We've typed a $5.80 coffee. Check who paid, then Save. Sums work too: 12.5+8 = 20.50.",
     wait: () => "Save to go on",
     // Save clears the form, so an old "Saved ✓" can't count
     done: () => !$("form-saved").hidden && $("expense-form").amount.value === "",
     leave(state, finished) {
+      state.left = true;
       // skipped before saving: put the form back as the visitor had it
       const form = $("expense-form");
       if (!finished && state.typed && form.amount.value === COFFEE.amount && form.note.value === COFFEE.note) {
-        const { amount, category, note, date } = state.before;
+        const { amount, category, note, date, card } = state.before;
         form.amount.value = amount;
         form.category_id.value = category;
         form.note.value = note;
         form.date.value = date;
+        pickCard(form, card);
         form.amount.dispatchEvent(new Event("input", { bubbles: true }));
         form.category_id.dispatchEvent(new Event("change", { bubbles: true }));
         form.note.dispatchEvent(new Event("input", { bubbles: true }));

@@ -70,16 +70,16 @@
     <header class="app-header">
       <h1 class="brand brand-small">The Nest</h1>
       <div class="whoami">
-        <button id="ledger-jump" class="btn btn-ghost btn-small header-jump"
-                aria-label="Go to the ledger">📋</button>
-        <button id="month-jump" class="btn btn-ghost btn-small header-jump"
-                aria-label="Go to this month's spending">🧮</button>
-        <button id="money-jump" class="btn btn-small money-jump"
-                aria-label="Money in and savings this month">$</button>
+        <button id="ledger-jump" class="btn btn-ghost header-jump"
+                aria-label="Go to the ledger"><span class="jump-icon">📋</span>Ledger</button>
+        <button id="month-jump" class="btn btn-ghost header-jump"
+                aria-label="Go to this month's spending"><span class="jump-icon">🧮</span>Month</button>
+        <button id="money-jump" class="btn header-jump money-jump"
+                aria-label="In/Out: money in and savings this month"><span class="jump-icon">$</span>In/Out</button>
         <span id="user-name" class="user-pill"></span>
-        <button id="sign-out" class="btn btn-ghost">Sign out</button>
+        <button id="sign-out" class="btn btn-ghost header-jump">Sign out</button>
         <!-- demo mode shows this in Sign out's place -->
-        <button type="button" id="video-again" class="btn btn-ghost" aria-label="Watch the video" hidden><svg viewBox="0 0 10 12" width="10" height="12" aria-hidden="true"><path fill="currentColor" d="M0 0l10 6-10 6z" /></svg>Video</button>
+        <button type="button" id="video-again" class="btn btn-ghost header-jump" aria-label="Watch the video" hidden><span class="jump-icon"><svg viewBox="0 0 10 12" width="10" height="12"><path fill="currentColor" d="M0 0l10 6-10 6z" /></svg></span>Video</button>
       </div>
     </header>
     <div id="tab-money" role="tabpanel" aria-label="Money">
@@ -254,7 +254,12 @@
       <p id="cards-hint" class="muted cat-hint" hidden>Add your miles cards with their monthly caps — this is where "which card should I use?" gets answered.</p>
       <div id="cards-tags" class="tag-chips" role="group" aria-label="Which card for…" hidden></div>
       <p id="cards-best" class="cards-best" hidden></p>
-      <ul id="cards-list" class="dash-cats cards-list"></ul>
+      <button type="button" id="cards-toggle" class="ov-toggle" hidden
+              aria-expanded="false" aria-controls="cards-list">
+        <span class="card-title ov-title ov-grow">All cards <span id="cards-count" class="optional"></span></span>
+        <span class="chev" aria-hidden="true">›</span>
+      </button>
+      <ul id="cards-list" class="dash-cats cards-list" hidden></ul>
     </section>
 
     <section class="card ledger-card">
@@ -282,12 +287,18 @@
     </section>
 
     <section class="card cat-card">
-      <div class="card-head">
-        <h2 class="card-title">Categories</h2>
+      <div class="running-head">
+        <button type="button" id="cats-toggle" class="ov-toggle"
+                aria-expanded="false" aria-controls="cats-body">
+          <span class="card-title ov-title ov-grow">Categories <span id="cats-count" class="optional"></span></span>
+          <span class="chev" aria-hidden="true">›</span>
+        </button>
         <button id="cat-add" class="btn btn-ghost btn-small">Add</button>
       </div>
-      <p class="muted cat-hint">Tap one to rename it, change its icon, or remove it.</p>
-      <ul id="cat-list" class="cat-list"></ul>
+      <div id="cats-body" class="ov-tucked" hidden>
+        <p class="muted cat-hint">Tap one to rename it, change its icon, or remove it.</p>
+        <ul id="cat-list" class="cat-list"></ul>
+      </div>
     </section>
 
     </div>

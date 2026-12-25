@@ -16,7 +16,7 @@ const DATA_KEY = "nest-demo-data-v1";
 const SESSION_KEY = "nest-demo-session-v1";
 // Bump when seed.js or a table's shape changes: stored data from an
 // older seed is rebuilt, even if the visitor changed it.
-const SEED_VERSION = 4;
+const SEED_VERSION = 5;
 
 export const DEMO_USERS = PEOPLE.map((name, i) => ({
   id: `00000000-0000-4000-8000-00000000000${i + 1}`,

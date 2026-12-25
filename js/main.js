@@ -3,7 +3,7 @@ import { DEMO, PEOPLE } from "./config.js";
 import { DEMO_USERS, demoToured, fromHomeScreen, openedPage, resetDemo } from "./demo/client.js";
 import { setUpInstall } from "./demo/install.js";
 import { displayNameFor } from "./identity.js";
-import { summarize, categoryLabel, monthKey } from "./dashboard-math.js";
+import { summarize, categoryLabel, monthKey, openingMonth, monthAfterSave } from "./dashboard-math.js";
 import { ledgerView, dayTotal, recentDayTotals, capGroups, listedTotal } from "./ledger-view.js";
 import {
   nextDue,
@@ -109,9 +109,9 @@ const dashSplit = document.getElementById("dash-split");
 const dashEveryday = document.getElementById("dash-everyday");
 const dashCommitments = document.getElementById("dash-commitments");
 const dashOneOffs = document.getElementById("dash-oneoffs");
-// Ledger cap (v1.13.0): 25 is the middle of the asked-for 20–30, and covers
-// roughly the last fortnight at the household's real logging rate.
-const LEDGER_CAP = 25;
+// Ledger cap: the last three days with entries, then See all. Money is one
+// long page, and what was logged further back is one tap away.
+const LEDGER_DAYS = 3;
 let ledgerExpanded = false;
 const ledgerMore = document.getElementById("ledger-more");
 const dashCats = document.getElementById("dash-cats");
@@ -151,6 +151,8 @@ const cardsMonth = document.getElementById("cards-month");
 const cardsHint = document.getElementById("cards-hint");
 const cardsBest = document.getElementById("cards-best");
 const cardsList = document.getElementById("cards-list");
+const cardsToggle = document.getElementById("cards-toggle");
+const cardsCount = document.getElementById("cards-count");
 const cardDialog = document.getElementById("card-dialog");
 const cardForm = document.getElementById("card-form");
 const cardDialogTitle = document.getElementById("card-dialog-title");
@@ -193,7 +195,7 @@ const sources = {
   inflows: { loaded: false, failed: null },
 };
 let inflowsCache = [];
-let dashDate = startOfMonth(new Date()); // which month the dashboard shows
+let dashDate = openingMonth(new Date(), DEMO); // which month the dashboard shows
 let ledgerFilter = "all";
 let ledgerCategory = "all";
 // v1.29: "YYYY-MM" while a tap on a Money category row scopes the ledger
@@ -441,7 +443,7 @@ function renderLedger(expenses) {
   showLedgerStatus(null);
   // a scoped list shows every entry: its total sums them all, and a total
   // over rows that aren't on screen can't be checked against them
-  const limit = ledgerExpanded || ledgerMonth !== null ? null : LEDGER_CAP;
+  const limit = ledgerExpanded || ledgerMonth !== null ? null : LEDGER_DAYS;
   const { shown, hiddenEntries } = capGroups(groups, limit);
   // textContent throughout: notes are user input and must never be
   // interpreted as HTML
@@ -458,13 +460,13 @@ function renderLedger(expenses) {
 }
 
 // The expand control only appears when something is actually hidden —
-// a "show all" on a list that already shows all is a lie about length.
+// a "see all" on a list that already shows all is a lie about length.
 function renderLedgerMore(hiddenEntries) {
   if (ledgerMonth !== null) {
     ledgerMore.hidden = true; // nothing is hidden, and "Show all" is the scope line's
   } else if (hiddenEntries > 0) {
     ledgerMore.hidden = false;
-    ledgerMore.textContent = `Show all — ${hiddenEntries} more ${hiddenEntries === 1 ? "entry" : "entries"}`;
+    ledgerMore.textContent = `See all — ${hiddenEntries} more ${hiddenEntries === 1 ? "entry" : "entries"}`;
   } else if (ledgerExpanded) {
     ledgerMore.hidden = false;
     ledgerMore.textContent = `Show recent only`;
@@ -623,9 +625,10 @@ function renderEntry(expense) {
 // month's breakdown used to vanish — exactly when you want to review it
 // (idea box 2026-08-01).
 function renderDashboard(expenses) {
-  const { thisCents, byCategory, prevByCategory, excluded, notCountedCents, outflowCents } =
-    summarize(expenses, dashDate);
-  const viewingNow = monthKey(dashDate) === monthKey(new Date());
+  const today = new Date();
+  const { thisCents, byCategory, prevByCategory, prevThroughDay, excluded, notCountedCents, outflowCents } =
+    summarize(expenses, dashDate, today);
+  const viewingNow = monthKey(dashDate) === monthKey(today);
 
   dashLabel.textContent = viewingNow
     ? `This month · ${monthFmt.format(dashDate)}`
@@ -661,7 +664,9 @@ function renderDashboard(expenses) {
     : `Nothing logged in ${monthFmt.format(dashDate)}.`;
   const maxCents = rows[0]?.[1] ?? 1;
   const excludedRows = [...excluded.entries()].sort((a, b) => b[1] - a[1]);
-  const prevLabel = monthShortFmt.format(shiftMonth(dashDate, -1));
+  // "Dec", or while the month on screen is still running, "1–5 Dec"
+  const prevDays = prevThroughDay === null ? "" : prevThroughDay === 1 ? "1 " : `1–${prevThroughDay} `;
+  const prevLabel = `${prevDays}${monthShortFmt.format(shiftMonth(dashDate, -1))}`;
   // v1.29: rows are keyed by label; the month's own entries say which
   // category each one stands for, so a tap can scope the ledger to it
   const viewedKey = monthKey(dashDate);
@@ -764,8 +769,8 @@ function excludedCategoryRow(label, cents, categoryId) {
 // the 2b review: "we might compare or analyse which category we spent
 // more in comparison" — the data model always supported it (every entry
 // keeps category_id + date), only the delta was missing. Shown only
-// where last month actually has that category: a delta against nothing
-// is not a 100% rise, it's a category that didn't exist yet.
+// where last month actually has that category by then: a delta against
+// nothing is not a 100% rise, it's a category with nothing to compare.
 function categoryRow(labelText, cents, maxCents, prevCents, prevLabel, categoryId) {
   const li = document.createElement("li");
 
@@ -891,7 +896,7 @@ expenseForm.addEventListener("submit", async (event) => {
     clearExpenseForm();
     // show the month the entry landed in, so the save is always visible
     // even while browsing an older month
-    dashDate = startOfMonth(new Date(fields.date + "T00:00:00"));
+    dashDate = monthAfterSave(dashDate, isoToDate(fields.date), new Date(), DEMO);
     await refresh();
     if (reviewed) {
       // back to the pile for the next one
@@ -1153,6 +1158,7 @@ function renderCategoryOptions() {
 }
 
 function renderCategoryManager() {
+  document.getElementById("cats-count").textContent = `(${categoriesCache.length})`;
   catList.replaceChildren(
     ...categoriesCache.map((category) => {
       const li = document.createElement("li");
@@ -1255,6 +1261,7 @@ catForm.addEventListener("submit", async (event) => {
       // new categories go to the end of the list
       const maxSort = Math.max(0, ...categoriesCache.map((c) => c.sort_order ?? 0));
       await addCategory({ ...fields, sort_order: maxSort + 1 });
+      openFold("categories"); // show them the row they just added
     } else {
       await updateCategory(dialogCategoryId, fields);
     }
@@ -1479,6 +1486,9 @@ function syncCardPicker() {
   );
 }
 
+// Set from outside the picker (the demo's tour): the tiles follow.
+cardSelect.addEventListener("change", syncCardPicker);
+
 // Editing a pre-v1.4 entry: card unknown. A temporary "(unspecified)"
 // option keeps the edit honest — saving without picking keeps null,
 // but the option vanishes once the edit ends so new entries must pick.
@@ -1571,6 +1581,9 @@ function renderCards(expenses) {
     }
   }
 
+  // the answer (the green line) stays in view; the cards behind it fold
+  cardsToggle.hidden = summary.length === 0;
+  cardsCount.textContent = `(${summary.length})`;
   cardsList.replaceChildren(
     ...displayOrder.map((c) => {
       const li = document.createElement("li");
@@ -1701,6 +1714,7 @@ cardForm.addEventListener("submit", async (event) => {
     if (dialogCardId === null) {
       const maxSort = Math.max(0, ...cardsCache.map((c) => c.sort_order ?? 0));
       await addCard({ ...fields, sort_order: maxSort + 1 });
+      openFold("cards"); // show them the row they just added
     } else {
       await updateCard(dialogCardId, fields);
     }
@@ -1792,6 +1806,7 @@ ledgerMore.addEventListener("click", () => {
 });
 
 document.getElementById("caps-jump").addEventListener("click", () => {
+  openFold("cards"); // the caps it promises are in the list
   glideTo(document.querySelector(".cards-card"));
 });
 
@@ -2089,10 +2104,13 @@ function renderTodo(todo) {
   // Open rows carry Edit/Delete only (v1.3.1 — the urgent toggle
   // crowded them); urgency changes ride the Edit flow with everything
   // else. Household-wide RLS: either account edits either's items.
+  const actions = document.createElement("span");
+  actions.className = "entry-actions";
   if (!isDone) {
-    side.append(entryButton("Edit", () => startTodoEdit(todo)));
+    actions.append(entryButton("Edit", () => startTodoEdit(todo)));
   }
-  side.append(entryButton("Delete", () => confirmDeleteTodo(todo)));
+  actions.append(entryButton("Delete", () => confirmDeleteTodo(todo)));
+  side.append(actions);
 
   li.append(check, main, side);
   return li;
@@ -3239,9 +3257,7 @@ recForm.addEventListener("submit", async (event) => {
       paid_by: recForm.querySelector('input[name="rec_paid_by"]:checked').value,
     });
     closeRecForm();
-    // show them the row they just added
-    overviewOpen.add("running");
-    syncRunning();
+    openFold("running"); // show them the row they just added
     await refreshRecurring();
   } catch (error) {
     recStatus.textContent = isOffline(error) ? "No connection — not added." : `Couldn't add it: ${error.message}`;
@@ -3295,7 +3311,8 @@ const oneOffStatus = document.getElementById("oneoff-status");
 
 // What's open survives a re-render: a confirm on the other tab, or a save,
 // rebuilds these rows, and that shouldn't fold what someone was reading.
-const overviewOpen = new Set();
+// Money's two folds, Cards and Categories, are in here too.
+const foldsOpen = new Set();
 // The month someone tapped in Month by month; until then, this one. Kept in
 // memory only, so every launch opens on this month.
 let monthPicked = null;
@@ -3310,13 +3327,13 @@ function el(tag, className, text) {
 
 function wireDisclosure(toggle, body, key) {
   const sync = () => {
-    const open = overviewOpen.has(key);
+    const open = foldsOpen.has(key);
     toggle.setAttribute("aria-expanded", String(open));
     body.hidden = !open;
   };
   toggle.addEventListener("click", () => {
-    if (overviewOpen.has(key)) overviewOpen.delete(key);
-    else overviewOpen.add(key);
+    if (foldsOpen.has(key)) foldsOpen.delete(key);
+    else foldsOpen.add(key);
     sync();
   });
   sync();
@@ -3328,16 +3345,30 @@ wireDisclosure(
   document.getElementById("oneoff-body"),
   "oneoffs",
 );
-const syncRunning = wireDisclosure(
-  document.getElementById("running-toggle"),
-  document.getElementById("running-body"),
-  "running",
-);
 wireDisclosure(
   document.getElementById("stopped-toggle"),
   document.getElementById("stopped-body"),
   "stopped",
 );
+// the ones something else can open too
+const foldSyncs = {
+  running: wireDisclosure(
+    document.getElementById("running-toggle"),
+    document.getElementById("running-body"),
+    "running",
+  ),
+  cards: wireDisclosure(cardsToggle, cardsList, "cards"),
+  categories: wireDisclosure(
+    document.getElementById("cats-toggle"),
+    document.getElementById("cats-body"),
+    "categories",
+  ),
+};
+
+function openFold(key) {
+  foldsOpen.add(key);
+  foldSyncs[key]();
+}
 
 function disclosure(key, wrapClass, toggleClass, headNodes, bodyNodes) {
   const wrap = el("div", wrapClass);
